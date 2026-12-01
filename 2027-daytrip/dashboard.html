@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>員工一日遊報名 後台 ｜ 訊映光電</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root{--forest-800:#003057;--forest-700:#0c3a63;--forest-600:#1a4a73;--moss:#3f7fb0;--cream:#eef3f8;--paper:#ffffff;--bark:#39495a;--gold:#ff5c39;--rust:#e0492a;--line:#d6e0ea;--ink:#1c2b3a;--muted:#6b7a89;--shadow:0 12px 40px -18px rgba(0,31,58,.55);}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Noto Sans TC",sans-serif;color:var(--ink);background:radial-gradient(1200px 500px at 80% -10%,rgba(26,74,115,.18),transparent 60%),var(--cream);line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 18px 64px;}
+  h1{font-family:"Noto Serif TC",serif;font-size:clamp(22px,4vw,30px);color:var(--forest-800);margin:6px 0 2px;}
+  .okb-logo{height:34px;width:auto;display:block;margin-bottom:6px;}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 14px;}
+
+  input,select,textarea{width:100%;font-family:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--forest-600);box-shadow:0 0 0 4px rgba(0,48,87,.14);}
+  .btn{background:var(--forest-700);color:#fff;border:none;font-family:inherit;font-weight:700;font-size:15px;padding:10px 18px;border-radius:11px;cursor:pointer;transition:.15s;}
+  .btn:hover{background:var(--forest-600);}
+  .btn.gold{background:var(--gold);color:#23200f;}
+  .btn.ghost{background:#e7f0f8;color:var(--forest-700);}
+  .btn.danger{background:#fbe6df;color:#9a3414;}
+  .btn:disabled{opacity:.55;cursor:not-allowed;}
+  .btn.openst{background:#e7f7ec;color:#1f7a44;}
+  .btn.closedst{background:#fbe6df;color:#9a3414;}
+
+  .section-t{font-family:"Noto Serif TC";font-weight:700;color:var(--forest-800);font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:8px;}
+  .section-t::before{content:"";width:6px;height:18px;border-radius:3px;background:var(--moss);display:inline-block;}
+  .section-t small{font-family:"Noto Sans TC";font-weight:400;color:var(--muted);font-size:12.5px;}
+  .grid{display:grid;gap:12px;}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:760px){.g4{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px -20px rgba(0,31,58,.5);}
+  .stat .k{font-size:13px;color:var(--muted);}
+  .stat .v{font-family:"Noto Serif TC";font-size:28px;font-weight:900;color:var(--forest-800);line-height:1.1;margin-top:4px;}
+  .stat .v small{font-size:13px;color:var(--muted);font-weight:400;margin-left:3px;}
+  .stat.money .v{color:var(--rust);font-size:23px;}
+  .stat .s{font-size:12px;color:var(--muted);margin-top:2px;}
+
+  .deptstat{display:flex;flex-wrap:wrap;gap:8px;}
+  .dchip{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font-size:13px;}
+  .dchip b{font-family:"Noto Serif TC";color:var(--forest-800);font-size:16px;margin:0 2px;}
+  .dchip span{color:var(--muted);font-size:12px;}
+
+  .topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
+  .toolbtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end;}
+  .idnote{font-size:12.5px;color:var(--muted);margin:0 0 8px;}
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper);}
+  table{border-collapse:collapse;width:100%;font-size:13px;}
+  th,td{padding:7px 9px;text-align:left;border-bottom:1px solid #e1e9f1;vertical-align:middle;}
+  th{background:var(--forest-700);color:#fff;font-weight:700;white-space:nowrap;}
+  td{word-break:break-word;}
+  td.num{text-align:right;white-space:nowrap;}
+  td.nowrap{white-space:nowrap;}
+  td.emp{color:var(--forest-700);font-weight:700;}
+  .reg{font-family:monospace;font-size:11px;color:var(--muted);}
+  .loading{text-align:center;color:var(--muted);padding:30px;}
+  tr.reg-band-0 td{background:#ffffff;}
+  tr.reg-band-1 td{background:#f4f8fc;}
+  tr.reg-first td{border-top:2px solid var(--moss);}
+  tr.reg-first td:first-child{box-shadow:inset 3px 0 0 var(--gold);}
+  td .free{color:#1f7a44;font-weight:700;}
+  .ck{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-size:12px;color:var(--muted);white-space:nowrap;}
+  .ck input{width:18px;height:18px;accent-color:#1f7a44;cursor:pointer;}
+  .ck.on{color:#1f7a44;font-weight:700;}
+  .edit-btn{white-space:nowrap;padding:4px 10px !important;font-size:12px !important;}
+
+  body:not(.admin-mode) .admin-only{display:none !important;}
+
+  .filterbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:2px 0 10px;}
+  .filterbar input{width:auto;flex:0 1 260px;font-size:14px;padding:9px 12px;}
+  .filterbar .fcount{color:var(--muted);font-size:13px;margin-left:auto;white-space:nowrap;}
+  .deptfilter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;}
+  .deptfilter .flabel{font-size:13px;font-weight:700;color:var(--forest-800);margin-right:2px;}
+  .dgrp{font-size:11.5px;color:var(--muted);font-weight:700;margin-left:8px;}
+  .deptchip{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:.12s;}
+  .deptchip:hover{border-color:var(--moss);}
+  .deptchip.on{background:var(--forest-700);border-color:var(--forest-700);color:#fff;}
+  .deptchip.all.on{background:var(--gold);border-color:var(--gold);color:#23200f;}
+
+  /* 名單／部門編輯頁 */
+  .roombar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px;}
+  .rsum{font-size:13.5px;color:var(--muted);} .rsum b{color:var(--forest-800);font-family:"Noto Serif TC";}
+  .roomhint{font-size:12.5px;color:var(--muted);margin:0 0 10px;line-height:1.7;}
+  .rdel{border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit;}
+  .muted2{color:var(--muted);font-size:13px;}
+  .roommsg{margin-top:14px;font-size:14px;font-weight:700;min-height:20px;}
+  .edtable input{padding:7px 9px;font-size:14px;}
+  .paste{background:#fff;border:1px dashed var(--moss);border-radius:14px;padding:12px 14px;margin-bottom:14px;}
+  .paste textarea{min-height:90px;font-size:13.5px;font-family:monospace;margin:6px 0 8px;}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:24px;background:rgba(0,31,58,.5);backdrop-filter:blur(5px);overflow:auto;}
+  .overlay.show{display:grid;}
+  .modal{background:var(--paper);border-radius:18px;max-width:360px;width:100%;padding:26px 24px;box-shadow:var(--shadow);text-align:center;margin:auto;}
+  .modal h3{font-family:"Noto Serif TC";color:var(--forest-800);margin:0 0 6px;font-size:20px;}
+  .modal p{color:var(--muted);font-size:13.5px;margin:0 0 16px;}
+  .modal .row{display:flex;gap:8px;margin-top:14px;}
+  .modal .row .btn{flex:1;}
+  .merr{display:none;color:#9a3414;background:#fbe6df;border:1px solid #e7a78f;border-radius:10px;padding:8px 11px;font-size:13px;margin-top:10px;text-align:left;}
+  .merr.show{display:block;}
+  .er-modal{max-width:680px;text-align:left;}
+  .er-modal h3{text-align:left;}
+  .er-modal label.el{display:block;font-size:12.5px;font-weight:700;color:var(--bark);margin:8px 0 4px;}
+  .er-grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;}
+  @media(max-width:520px){.er-grid2{grid-template-columns:1fr;}}
+  .er-modal input,.er-modal select,.er-modal textarea{padding:8px 10px;font-size:14px;}
+  .er-person{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 10px;margin-top:8px;background:#fff;}
+  .er-person.self{border-color:var(--forest-700);background:#f6fafd;}
+  .er-phead{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--forest-800);font-size:13.5px;}
+  .er-phead .rm{border:none;background:none;color:var(--rust);font-family:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;padding:0;}
+  .er-fee{text-align:right;font-size:12.5px;color:var(--bark);margin-top:4px;}
+  .er-summary{background:#eef4fa;border-radius:10px;padding:10px 14px;margin-top:14px;display:flex;justify-content:space-between;font-size:15px;}
+  .er-summary b{color:var(--rust);font-family:"Noto Serif TC";font-size:18px;}
+  .er-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .er-actions .btn{flex:1;}
+  .er-actions .btn.danger{flex:0 0 auto;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <svg class="okb-logo" viewBox="0 0 313.25 167.46" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OKB 歐克">
+        <path fill="#ff5c39" d="M220.1,146.15v-19.25c-27.09,7.9-65.23,12.95-92.82,12.95s-60.2-3.32-92.82-12.95v19.25c25.58,7.38,62.57,12.4,92.82,12.4s66.77-3.63,92.82-12.4Z"/>
+        <path fill="#003057" d="M280.26,56.11c7.69.98,16.37,8.53,16.37,21.83,0,15.25-9.37,26.02-30.22,26.02h-46.31s0-93.74,0-93.74h46.17c16.93,0,27.7,10.35,27.7,26.02,0,11.89-8.11,18.33-13.71,19.31v.56ZM239.13,49.39h23.78c7.56,0,12.59-4.76,12.59-12.03,0-6.58-5.18-10.91-11.33-10.91h-25.04s0,22.95,0,22.95ZM264.31,87.73c8.53,0,12.87-4.62,12.87-11.61,0-7.14-5.04-11.61-12.17-11.61h-25.88s0,23.22,0,23.22h25.18Z"/>
+        <path fill="#003057" d="M182.74,103.96l-34.82-43.16h-.26v43.16s-22.11,0-22.11,0V10.22s22.11,0,22.11,0v38.13h.4s33.5-38.13,33.5-38.13h25.66s-40.38,43.16-40.38,43.16l42.76,50.58h-26.85Z"/>
+        <path fill="#003057" d="M60.05,6.81c-27.77,0-50.28,22.51-50.28,50.28,0,27.77,22.51,50.28,50.28,50.28,27.77,0,50.28-22.51,50.28-50.28,0-27.77-22.51-50.28-50.28-50.28ZM60.05,86.14c-16.05,0-29.05-13.01-29.05-29.05,0-16.05,13.01-29.05,29.05-29.05,16.05,0,29.05,13.01,29.05,29.05,0,16.05-13.01,29.05-29.05,29.05Z"/>
+        <circle fill="#ff5c39" cx="253.08" cy="133.3" r="13.95"/>
+      </svg>
+      <h1>2027 員工一日遊 報名後台</h1>
+      <p class="lead">西湖渡假村・116/03/06（六）｜ 資料即時來自 Google 試算表</p>
+    </div>
+    <div class="toolbtns">
+      <button class="btn ghost" id="refreshBtn">↻ 重新整理</button>
+      <button class="btn ghost admin-only" id="excelBtn">📥 下載 Excel</button>
+      <button class="btn ghost admin-only" id="signupBtn">報名狀態…</button>
+      <button class="btn ghost admin-only" id="deadlineBtn">📅 截止日…</button>
+      <button class="btn ghost admin-only" id="rosterBtn">👥 員工名單</button>
+      <button class="btn ghost admin-only" id="deptBtn">🏢 部門設定</button>
+      <button class="btn ghost admin-only" id="idBtn">👁 顯示身分證</button>
+      <button class="btn gold" id="adminBtn">🔐 進入管理員模式</button>
+    </div>
+  </div>
+  <div id="content"><div class="loading">載入中…</div></div>
+</div>
+
+<!-- 密碼 modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>進入管理員模式</h3>
+    <p>輸入後台密碼後，個資、編輯、報到、名單維護會一次解鎖。</p>
+    <input id="pw" type="password" placeholder="後台密碼" autocomplete="off" />
+    <div class="merr" id="merr"></div>
+    <div class="row">
+      <button class="btn ghost" id="pwCancel">取消</button>
+      <button class="btn gold" id="pwOk">進入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 整張單編輯 modal -->
+<div class="overlay" id="erOverlay">
+  <div class="modal er-modal">
+    <h3>✏️ 編輯報名單 <span class="reg" id="erRegId"></span></h3>
+    <div class="er-grid2">
+      <div><label class="el">工號</label><input id="erEmpId" autocomplete="off" /></div>
+      <div><label class="el">部門</label><select id="erDept"></select></div>
+      <div><label class="el">員工類別</label><select id="erCat"></select></div>
+      <div><label class="el">聯絡手機</label><input id="erPhone" autocomplete="off" /></div>
+      <div><label class="el">Email</label><input id="erEmail" autocomplete="off" /></div>
+      <div><label class="el">備註</label><input id="erNote" autocomplete="off" /></div>
+    </div>
+    <label class="el" style="margin-top:12px;">參加成員（第一位＝員工本人）</label>
+    <div id="erPeople"></div>
+    <button class="btn ghost" id="erAdd" type="button" style="margin-top:8px;">＋ 加家屬</button>
+    <div class="er-summary"><span>家屬費用</span><b id="erTotal">NT$ 0</b></div>
+    <div class="merr" id="erErr"></div>
+    <div class="er-actions">
+      <button class="btn danger" id="erDelete" type="button">🗑 取消這張報名</button>
+      <button class="btn ghost" id="erCancel" type="button">關閉</button>
+      <button class="btn gold" id="erSave" type="button">💾 儲存</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const ENDPOINT = (window.TRIP_CFG && window.TRIP_CFG.ENDPOINT) || "";
+const fmt = n => Number(n||0).toLocaleString("en-US");
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+let TRIP = { date:"2027-03-06", familyFee:200, freeAgeMax:5, noShowFee:200,
+             relations:["配偶","子女","父母","兄弟姊妹","情侶（限單身者攜伴）"], categories:["正職員工","派遣員工"] };
+let CURRENT = null, SIGNUP_OPEN = null, DEADLINE = "";
+let ADMIN_MODE = false, ADMIN_PW = "", SHOW_ID = false;
+const FILTER = { depts:[], q:"" };
+let DEPT_GROUPS = {};
+
+function ageAtTrip(dob){
+  const m = String(dob||"").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(!m) return null;
+  const t = TRIP.date.split("-").map(Number);
+  let age = t[0] - Number(m[1]);
+  if(t[1] < Number(m[2]) || (t[1] === Number(m[2]) && t[2] < Number(m[3]))) age--;
+  return age;
+}
+/* 台灣時間今天是否已到活動日（未到應收只在活動當天之後才有意義） */
+function tripStarted(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei"}).format(new Date()) >= TRIP.date; }
+function familyFee(age){ return (age !== null && age >= 0 && age <= TRIP.freeAgeMax) ? 0 : TRIP.familyFee; }
+
+async function getJSON(params){
+  const q = Object.keys(params).map(k=>k+"="+encodeURIComponent(params[k])).join("&");
+  try{ return await (await fetch(ENDPOINT + "?" + q + "&_=" + Date.now(), {credentials:"omit"})).json(); }
+  catch(e){ return {ok:false, error:"連線失敗，請稍後再試。"}; }
+}
+/* Apps Script 的 POST 用 no-cors 送（讀不到回應），送完等一下再重新讀資料確認 */
+async function post(body){
+  await fetch(ENDPOINT, {method:"POST", mode:"no-cors", credentials:"omit",
+    headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(Object.assign({pw:ADMIN_PW}, body))});
+}
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+async function loadDeptList(){
+  const j = await getJSON({action:"deptList"});
+  if(j && j.ok && Array.isArray(j.depts)){
+    const g = {};
+    j.depts.forEach(d=>{ (g[d.group] = g[d.group] || []).push(d.name); });
+    DEPT_GROUPS = g;
+  }
+}
+function dashParams(){ const p = {action:"dashboard"}; if(ADMIN_MODE){ p.pw = ADMIN_PW; p.showId = SHOW_ID ? 1 : 0; } return p; }
+async function load(){
+  if(!ENDPOINT.startsWith("http")){ document.getElementById("content").innerHTML = '<div class="loading">尚未設定後端網址：請在 config.js 貼上 Apps Script 網址。</div>'; return; }
+  document.getElementById("content").innerHTML = '<div class="loading">載入中…</div>';
+  const res = await getJSON(dashParams());
+  if(!res || !res.ok){ document.getElementById("content").innerHTML = '<div class="loading">'+esc((res&&res.error)||"載入失敗")+'</div>'; return; }
+  render(res);
+}
+
+function statCard(k, v, unit, money, sub){
+  return `<div class="stat${money?' money':''}"><div class="k">${k}</div><div class="v">${money?'NT$ ':''}${fmt(v)}${unit?`<small>${unit}</small>`:''}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+}
+function deptChips(){
+  const sel = FILTER.depts;
+  let html = '<span class="flabel">部門：</span><button class="deptchip all'+(sel.length?'':' on')+'" data-d="__all">全部</button>';
+  Object.keys(DEPT_GROUPS).forEach(g=>{
+    html += '<span class="dgrp">'+esc(g)+'</span>';
+    DEPT_GROUPS[g].forEach(d=>{
+      const v = g+'／'+d;
+      html += '<button class="deptchip'+(sel.indexOf(v)>=0?' on':'')+'" data-d="'+esc(v)+'">'+esc(d)+'</button>';
+    });
+  });
+  return html;
+}
+function updateTopButtons(){
+  const b = document.getElementById("signupBtn");
+  b.classList.remove("openst","closedst");
+  if(SIGNUP_OPEN === null) b.textContent = "報名狀態…";
+  else if(SIGNUP_OPEN){ b.textContent = "🟢 報名開放中"; b.classList.add("openst"); }
+  else { b.textContent = "🔴 報名已關閉"; b.classList.add("closedst"); }
+  document.getElementById("deadlineBtn").textContent = DEADLINE ? ("📅 截止 " + DEADLINE) : "📅 截止日…";
+  document.getElementById("idBtn").textContent = SHOW_ID ? "🙈 隱藏身分證" : "👁 顯示身分證";
+  const ab = document.getElementById("adminBtn");
+  document.body.classList.toggle("admin-mode", ADMIN_MODE);
+  if(ADMIN_MODE){ ab.innerHTML = '🟢 管理員模式 <span style="opacity:.7;margin-left:6px;">✕</span>'; ab.className = "btn ghost"; ab.title = "點此退出管理員模式"; }
+  else { ab.textContent = "🔐 進入管理員模式"; ab.className = "btn gold"; ab.title = ""; }
+}
+
+/* 名單表格欄位：唯讀只看得到姓名／部門／人數；管理員才看得到聯絡與保險資料 */
+function columns(){
+  const c = [
+    {h:"報名單", f:r=>'<span class="reg">'+esc(r.regId)+'</span>', cls:"nowrap"},
+    {h:"部門", f:r=>esc(String(r.dept).split("／").pop()), cls:"nowrap"},
+    {h:"報名員工", f:r=>esc(r.contact), cls:"nowrap"},
+    {h:"身分別", f:r=>esc(r.type), cls:r=>r.type==="員工"?"emp nowrap":"nowrap"},
+    {h:"姓名", f:r=>esc(r.name), cls:"nowrap"},
+    {h:"關係／類別", f:r=>esc(r.type==="員工" ? r.category : r.relationship)},
+    {h:"年齡", f:r=>r.age===""?"":esc(r.age)+" 歲", cls:"num"},
+    {h:"費用", f:r=>r.fee ? fmt(r.fee) : '<span class="free">免費</span>', cls:"num"},
+  ];
+  if(ADMIN_MODE){
+    c.push({h:"工號", f:r=>r.type==="員工"?esc(r.empId):"", cls:"nowrap"});
+    c.push({h:"手機", f:r=>r.type==="員工"?esc(r.phone):"", cls:"nowrap"});
+    c.push({h:"身分證", f:r=>esc(r.idNumber), cls:"nowrap"});
+    c.push({h:"出生年月日", f:r=>esc(r.dob), cls:"nowrap"});
+    c.push({h:"備註", f:r=>esc(r.note)});
+  }
+  c.push({h:"報到", f:r=> ADMIN_MODE
+    ? '<label class="ck'+(r.checkin?' on':'')+'" title="'+esc(r.checkinAt||'')+'"><input type="checkbox" class="ckbox" data-reg="'+esc(r.regId)+'" data-name="'+esc(r.name)+'"'+(r.checkin?' checked':'')+'>'+(r.checkin?'已到':'')+'</label>'
+    : (r.checkin ? '<span class="free">✓</span>' : ''), cls:"nowrap"});
+  if(ADMIN_MODE) c.push({h:"操作", f:(r,first)=> first ? '<button class="btn ghost edit-btn" data-reg="'+esc(r.regId)+'">✏️ 編輯</button>' : '<span class="muted2" style="font-size:11px;">同單↑</span>', cls:"nowrap"});
+  return c;
+}
+function filteredRoster(){
+  const q = FILTER.q.trim().toLowerCase(), deps = FILTER.depts;
+  return CURRENT.roster.filter(r=>{
+    if(deps.length && deps.indexOf(r.dept) < 0) return false;
+    if(q && (r.name+" "+r.contact+" "+r.dept+" "+(r.empId||"")+" "+r.regId).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function fillTable(){
+  const cols = columns(), list = filteredRoster();
+  const seen = {}; let band = -1;
+  const body = list.map(r=>{
+    const first = !(r.regId in seen);
+    if(first){ band++; seen[r.regId] = band; }
+    return '<tr class="reg-band-'+(seen[r.regId]%2)+(first?' reg-first':'')+'">'
+      + cols.map(c=>{ const cls = typeof c.cls === "function" ? c.cls(r) : (c.cls||""); return '<td class="'+cls+'">'+c.f(r, first)+'</td>'; }).join("")
+      + '</tr>';
+  }).join("");
+  document.getElementById("rosterHead").innerHTML = '<tr>'+cols.map(c=>'<th'+(c.cls==="num"?' style="text-align:right"':'')+'>'+c.h+'</th>').join("")+'</tr>';
+  document.getElementById("rosterBody").innerHTML = body || '<tr><td colspan="'+cols.length+'" class="loading">沒有符合條件的資料</td></tr>';
+  document.getElementById("fCount").textContent = "顯示 "+list.length+" / "+CURRENT.roster.length+" 人";
+}
+
+function render(res){
+  CURRENT = res;
+  if(res.trip) TRIP = res.trip;
+  SIGNUP_OPEN = res.signupOpen; DEADLINE = res.deadline || "";
+  updateTopButtons();
+  const s = res.stats;
+  const notIn = s.totalPeople - s.checkedIn;
+  const deptAgg = {};
+  res.roster.forEach(r=>{ const d = String(r.dept).split("／").pop() || "（未填）"; const a = deptAgg[d] = deptAgg[d] || {emp:0, all:0}; a.all++; if(r.type==="員工") a.emp++; });
+  const deptHtml = Object.keys(deptAgg).sort((a,b)=>deptAgg[b].all-deptAgg[a].all)
+    .map(d=>'<div class="dchip">'+esc(d)+' <b>'+deptAgg[d].all+'</b><span>人（員工 '+deptAgg[d].emp+'）</span></div>').join("") || '<span class="muted2">還沒有人報名</span>';
+
+  document.getElementById("content").innerHTML = `
+    <div class="section-t">報名概況</div>
+    <div class="grid g4">
+      ${statCard("報名員工", s.regCount, "人", false, "＝報名單數")}
+      ${statCard("總人數", s.totalPeople, "人", false, "員工＋家屬")}
+      ${statCard("員工", s.empCount, "人", false, "正職 "+s.fullTime+"・派遣 "+s.dispatch)}
+      ${statCard("家屬", s.famCount, "人", false, "收費 "+s.paidFamily+"・5 歲以下免費 "+s.freeKids)}
+    </div>
+    <div class="section-t">費用與報到 <small>報到在活動當天由管理員在名單打勾</small></div>
+    <div class="grid g4">
+      ${statCard("家屬費用合計", s.totalFee, "", true, s.paidFamily+" 位 × "+fmt(TRIP.familyFee)+" 元")}
+      ${statCard("已報到", s.checkedIn, "人", false, "共 "+s.totalPeople+" 人")}
+      ${statCard("未報到", notIn, "人")}
+      ${tripStarted()
+          ? statCard("未到應收", notIn * TRIP.noShowFee, "", true, "每人 "+fmt(TRIP.noShowFee)+" 元，不可抗拒因素另計")
+          : '<div class="stat money"><div class="k">未到應收</div><div class="v" style="font-size:16px;color:var(--muted);">活動當天起計算</div><div class="s">報名未參加每人 '+fmt(TRIP.noShowFee)+' 元</div></div>'}
+    </div>
+    <div class="section-t">各部門人數</div>
+    <div class="deptstat">${deptHtml}</div>
+    <div class="section-t">報名名單（每人一列）</div>
+    <div class="idnote">${ADMIN_MODE ? (SHOW_ID ? "⚠️ 目前顯示完整身分證，請注意保密。" : "管理員模式：可編輯、取消報名、當天報到打勾。身分證預設遮蔽。") : "唯讀檢視：只顯示姓名與部門。要看聯絡資料、編輯或報到，請按右上「🔐 進入管理員模式」。"}</div>
+    <div class="filterbar"><div class="deptfilter" id="fDept">${deptChips()}</div></div>
+    <div class="filterbar">
+      <input id="fSearch" placeholder="搜尋 姓名／工號／報名員工" value="${esc(FILTER.q)}" />
+      <span class="fcount" id="fCount"></span>
+    </div>
+    <div class="tablewrap" id="rosterWrap"><table><thead id="rosterHead"></thead><tbody id="rosterBody"></tbody></table></div>`;
+  fillTable();
+  document.getElementById("fDept").addEventListener("click", e=>{
+    const b = e.target.closest(".deptchip"); if(!b) return;
+    const d = b.dataset.d;
+    if(d === "__all") FILTER.depts = [];
+    else { const i = FILTER.depts.indexOf(d); if(i>=0) FILTER.depts.splice(i,1); else FILTER.depts.push(d); }
+    document.getElementById("fDept").innerHTML = deptChips(); fillTable();
+  });
+  document.getElementById("fSearch").addEventListener("input", e=>{ FILTER.q = e.target.value; fillTable(); });
+  document.getElementById("rosterWrap").addEventListener("click", e=>{
+    const eb = e.target.closest(".edit-btn"); if(eb && ADMIN_MODE) openEditReg(eb.dataset.reg);
+  });
+  document.getElementById("rosterWrap").addEventListener("change", e=>{
+    if(e.target.classList.contains("ckbox")) toggleCheckin(e.target);
+  });
+}
+
+/* ===== 當天報到：先在畫面打勾，背景寫回試算表 ===== */
+async function toggleCheckin(box){
+  const checked = box.checked, regId = box.dataset.reg, name = box.dataset.name;
+  CURRENT.roster.forEach(r=>{ if(r.regId===regId && r.name===name){ r.checkin = checked; r.checkinAt = checked ? "剛剛" : ""; } });
+  CURRENT.stats.checkedIn += checked ? 1 : -1;
+  const lbl = box.closest(".ck"); lbl.classList.toggle("on", checked);
+  [...lbl.childNodes].forEach(n=>{ if(n.nodeType === 3) n.remove(); });
+  if(checked) lbl.append("已到");
+  try{ await post({action:"setCheckin", regId, name, checked}); }
+  catch(e){ alert("報到沒有存進去（網路問題），請重新整理後再勾一次。"); }
+}
+
+/* ===== 管理員模式 ===== */
+const overlay = document.getElementById("overlay"), merr = document.getElementById("merr");
+function openPw(){ merr.classList.remove("show"); document.getElementById("pw").value = ""; overlay.classList.add("show"); document.getElementById("pw").focus(); }
+async function confirmPw(){
+  const pw = document.getElementById("pw").value.trim();
+  if(!pw){ merr.textContent = "請輸入密碼。"; merr.classList.add("show"); return; }
+  const res = await getJSON({action:"dashboard", pw:pw, showId:0});
+  if(res && res.ok && res.admin){
+    ADMIN_MODE = true; ADMIN_PW = pw; SHOW_ID = false;
+    overlay.classList.remove("show"); render(res);
+  } else { merr.textContent = (res && (res.adminError || res.error)) || "密碼錯誤。"; merr.classList.add("show"); }
+}
+document.getElementById("adminBtn").addEventListener("click", ()=>{
+  if(!ADMIN_MODE) return openPw();
+  if(confirm("確定要退出管理員模式嗎？")){ ADMIN_MODE = false; ADMIN_PW = ""; SHOW_ID = false; load(); }
+});
+document.getElementById("pwOk").addEventListener("click", confirmPw);
+document.getElementById("pwCancel").addEventListener("click", ()=>overlay.classList.remove("show"));
+document.getElementById("pw").addEventListener("keydown", e=>{ if(e.key==="Enter") confirmPw(); });
+document.getElementById("idBtn").addEventListener("click", ()=>{ if(ADMIN_MODE){ SHOW_ID = !SHOW_ID; load(); } });
+document.getElementById("refreshBtn").addEventListener("click", load);
+
+/* ===== 編輯／取消整張報名單 ===== */
+const erOverlay = document.getElementById("erOverlay"), erErr = document.getElementById("erErr");
+let ER = null;
+function deptOptions(cur){
+  let h = '<option value="">請選擇</option>', has = false;
+  Object.keys(DEPT_GROUPS).forEach(g=>{
+    h += '<optgroup label="'+esc(g)+'">';
+    DEPT_GROUPS[g].forEach(d=>{ const v = g+'／'+d; if(v===cur) has = true; h += '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(d)+'</option>'; });
+    h += '</optgroup>';
+  });
+  if(cur && !has) h += '<option value="'+esc(cur)+'" selected>'+esc(cur)+'（舊）</option>';
+  return h;
+}
+async function openEditReg(regId){
+  erErr.classList.remove("show");
+  // 重新拿一次「含完整身分證」的資料，避免把遮蔽後的號碼存回去
+  const res = await getJSON({action:"dashboard", pw:ADMIN_PW, showId:1});
+  const rows = (res && res.ok) ? res.roster.filter(r=>r.regId===regId) : [];
+  if(!rows.length){ alert("讀不到這張報名單，請重新整理。"); return; }
+  const e0 = rows[0];
+  ER = { regId, people: rows.map(r=>({ name:r.name, relationship:r.relationship, idNumber:r.idNumber, dob:r.dob })) };
+  document.getElementById("erRegId").textContent = regId;
+  document.getElementById("erEmpId").value = e0.empId || "";
+  document.getElementById("erDept").innerHTML = deptOptions(e0.dept);
+  document.getElementById("erCat").innerHTML = TRIP.categories.map(c=>'<option'+(c===e0.category?' selected':'')+'>'+esc(c)+'</option>').join("");
+  document.getElementById("erPhone").value = e0.phone || "";
+  document.getElementById("erEmail").value = e0.email || "";
+  document.getElementById("erNote").value = e0.note || "";
+  renderErPeople();
+  erOverlay.classList.add("show");
+}
+function readErPeople(){
+  return [...document.querySelectorAll("#erPeople .er-person")].map((c,i)=>({
+    name:c.querySelector(".e-name").value.trim(),
+    relationship: i===0 ? "員工本人" : c.querySelector(".e-rel").value,
+    idNumber:c.querySelector(".e-id").value.trim().toUpperCase(), dob:c.querySelector(".e-dob").value
+  }));
+}
+function renderErPeople(){
+  document.getElementById("erPeople").innerHTML = ER.people.map((p,i)=>`
+    <div class="er-person${i===0?' self':''}">
+      <div class="er-phead"><span>${i===0?'員工本人':'家屬 '+i}</span>${i===0?'':'<button class="rm" type="button" data-i="'+i+'">移除</button>'}</div>
+      <div class="er-grid2">
+        <div><label class="el">姓名</label><input class="e-name" value="${esc(p.name)}" /></div>
+        ${i===0 ? '<div></div>' : '<div><label class="el">關係</label><select class="e-rel"><option value="">請選擇</option>'+TRIP.relations.map(r=>'<option'+(r===p.relationship?' selected':'')+'>'+esc(r)+'</option>').join("")+'</select></div>'}
+        <div><label class="el">身分證／居留證</label><input class="e-id" value="${esc(p.idNumber)}" /></div>
+        <div><label class="el">出生年月日</label><input class="e-dob" type="date" value="${esc(p.dob)}" /></div>
+      </div>
+      <div class="er-fee"></div>
+    </div>`).join("");
+  document.querySelectorAll("#erPeople .rm").forEach(b=>b.onclick = ()=>{ ER.people = readErPeople(); ER.people.splice(Number(b.dataset.i), 1); renderErPeople(); });
+  document.querySelectorAll("#erPeople input, #erPeople select").forEach(el=>el.addEventListener("input", recalcEr));
+  recalcEr();
+}
+function recalcEr(){
+  let total = 0;
+  document.querySelectorAll("#erPeople .er-person").forEach((c,i)=>{
+    const age = ageAtTrip(c.querySelector(".e-dob").value);
+    const fee = i===0 ? 0 : familyFee(age); if(age !== null) total += fee;
+    c.querySelector(".er-fee").textContent = age===null ? "請填出生年月日" : ("活動當天 "+age+" 歲・"+(fee ? "NT$ "+fmt(fee) : "免費"));
+  });
+  document.getElementById("erTotal").textContent = "NT$ " + fmt(total);
+}
+function erValidate(people){
+  if(!document.getElementById("erEmpId").value.trim()) return "請填工號。";
+  if(!document.getElementById("erDept").value) return "請選部門。";
+  let spouse = 0, partner = 0;
+  for(let i=0;i<people.length;i++){
+    const p = people[i], who = i===0 ? "員工本人" : "家屬 "+i;
+    if(!p.name) return who+"：請填姓名。";
+    if(!p.idNumber) return who+"：請填身分證／居留證號。";
+    const age = ageAtTrip(p.dob);
+    if(age === null) return who+"：請填出生年月日。";
+    if(age < 0) return who+"：出生日期晚於活動日期。";
+    if(i>0 && !p.relationship) return who+"：請選關係。";
+    if(p.relationship === "配偶") spouse++;
+    if(p.relationship.indexOf("情侶") === 0) partner++;
+  }
+  if(partner > 1) return "攜伴（情侶）限 1 位。";
+  if(partner && spouse) return "攜伴（情侶）限單身者，已填配偶就不能再攜伴。";
+  return "";
+}
+document.getElementById("erAdd").onclick = ()=>{ ER.people = readErPeople(); ER.people.push({name:"",relationship:"",idNumber:"",dob:""}); renderErPeople(); };
+document.getElementById("erCancel").onclick = ()=>erOverlay.classList.remove("show");
+document.getElementById("erSave").onclick = async ()=>{
+  const people = readErPeople();
+  const msg = erValidate(people);
+  if(msg){ erErr.textContent = msg; erErr.classList.add("show"); return; }
+  const btn = document.getElementById("erSave"); btn.disabled = true; btn.textContent = "儲存中…";
+  const before = JSON.stringify(people);
+  try{
+    await post({ action:"editReg", regId:ER.regId, empId:document.getElementById("erEmpId").value.trim(),
+      dept:document.getElementById("erDept").value, category:document.getElementById("erCat").value,
+      phone:document.getElementById("erPhone").value.trim(), email:document.getElementById("erEmail").value.trim(),
+      note:document.getElementById("erNote").value.trim(), people });
+    await sleep(1200);
+    // 讀回來確認真的改到了（no-cors 看不到後端的錯誤訊息）
+    const res = await getJSON({action:"dashboard", pw:ADMIN_PW, showId:1});
+    const now = (res && res.ok) ? res.roster.filter(r=>r.regId===ER.regId).map(r=>({name:r.name, relationship:r.relationship, idNumber:r.idNumber, dob:r.dob})) : [];
+    if(JSON.stringify(now) !== before){
+      erErr.textContent = "後端沒有接受這次修改：可能是工號重複、不在員工名單，或網路問題。請檢查後再按一次儲存。";
+      erErr.classList.add("show"); return;
+    }
+    erOverlay.classList.remove("show"); load();
+  } finally { btn.disabled = false; btn.textContent = "💾 儲存"; }
+};
+document.getElementById("erDelete").onclick = async ()=>{
+  if(!confirm("確定要取消報名單 "+ER.regId+"（共 "+ER.people.length+" 人）嗎？\n資料會從報名清單刪除，無法復原。")) return;
+  await post({ action:"deleteReg", regId:ER.regId });
+  await sleep(1200);
+  erOverlay.classList.remove("show"); load();
+};
+
+/* ===== 員工名單（工號檢查用）===== */
+let ROSTER_ROWS = [];
+document.getElementById("rosterBtn").onclick = async ()=>{
+  if(!ADMIN_MODE) return;
+  document.getElementById("content").innerHTML = '<div class="loading">載入員工名單…</div>';
+  const res = await getJSON({action:"rosterList", pw:ADMIN_PW});
+  if(!(res && res.ok)){ document.getElementById("content").innerHTML = '<div class="loading">'+esc((res&&res.error)||"讀取失敗")+'</div>'; return; }
+  ROSTER_ROWS = res.rows.slice(); renderRosterEditor();
+};
+function readRosterDOM(){
+  return [...document.querySelectorAll("#rosBody .rrow")].map(tr=>({
+    empId:tr.querySelector(".r-emp").value.trim(), name:tr.querySelector(".r-name").value.trim(), note:tr.querySelector(".r-note").value
+  }));
+}
+function renderRosterEditor(msg){
+  const body = ROSTER_ROWS.map((r,i)=>'<tr class="rrow"><td><input class="r-emp" value="'+esc(r.empId)+'" placeholder="工號"/></td>'
+    +'<td><input class="r-name" value="'+esc(r.name)+'" placeholder="姓名（選填）"/></td>'
+    +'<td><input class="r-note" value="'+esc(r.note)+'" placeholder="備註（例：派遣）"/></td>'
+    +'<td class="nowrap"><button class="rdel r-del" data-i="'+i+'">刪除</button></td></tr>').join("");
+  document.getElementById("content").innerHTML =
+      '<div class="roombar"><button class="btn ghost" id="exitRos">← 返回統計</button>'
+    + '<div class="rsum">員工名單共 <b>'+ROSTER_ROWS.length+'</b> 筆'+(ROSTER_ROWS.length?' ・ 不在名單的工號<b>無法報名</b>':' ・ 目前<b>不檢查工號</b>')+'</div>'
+    + '<button class="btn gold" id="saveRos">💾 儲存員工名單</button></div>'
+    + '<div class="roomhint">名單有資料時，報名表會檢查工號（擋打錯字）；<b>留空＝不檢查</b>，任何工號都能報名。派遣同仁也要列進來。工號比對大小寫不拘。</div>'
+    + '<div class="paste"><b style="color:var(--forest-800)">📋 從 Excel 貼上</b>　<span class="muted2">一行一人：工號 [Tab] 姓名 [Tab] 備註（姓名、備註可省略）。已有的工號會更新、沒有的會加進去。</span>'
+    + '<textarea id="pasteBox" placeholder="A1024&#9;王小明&#10;A1031&#9;陳美玲&#9;派遣"></textarea>'
+    + '<button class="btn ghost" id="pasteBtn">加入下方名單</button></div>'
+    + '<div class="tablewrap"><table class="edtable"><thead><tr><th>工號</th><th>姓名</th><th>備註</th><th style="width:60px"></th></tr></thead>'
+    + '<tbody id="rosBody">'+(body || '<tr><td colspan="4" class="muted2" style="padding:14px">名單目前是空的。</td></tr>')+'</tbody></table></div>'
+    + '<button class="btn ghost" id="addRos" style="margin-top:12px;">＋ 新增一列</button>'
+    + '<div id="rosMsg" class="roommsg"></div>';
+  if(msg) rosMsg(msg, true);
+  document.getElementById("exitRos").onclick = load;
+  document.getElementById("addRos").onclick = ()=>{ ROSTER_ROWS = readRosterDOM(); ROSTER_ROWS.push({empId:"",name:"",note:""}); renderRosterEditor(); };
+  document.querySelectorAll("#rosBody .r-del").forEach(b=>b.onclick = ()=>{ ROSTER_ROWS = readRosterDOM(); ROSTER_ROWS.splice(Number(b.dataset.i),1); renderRosterEditor(); });
+  document.getElementById("pasteBtn").onclick = ()=>{
+    ROSTER_ROWS = readRosterDOM();
+    const idx = {}; ROSTER_ROWS.forEach((r,i)=>{ if(r.empId) idx[r.empId.toUpperCase()] = i; });
+    let add = 0, upd = 0;
+    document.getElementById("pasteBox").value.split(/\r?\n/).forEach(line=>{
+      const p = line.split(/\t|,/).map(s=>s.trim());
+      if(!p[0] || /^工號$/.test(p[0])) return;
+      const row = {empId:p[0], name:p[1]||"", note:p[2]||""};
+      const k = p[0].toUpperCase();
+      if(k in idx){ const o = ROSTER_ROWS[idx[k]]; o.name = row.name || o.name; o.note = row.note || o.note; upd++; }
+      else { idx[k] = ROSTER_ROWS.length; ROSTER_ROWS.push(row); add++; }
+    });
+    renderRosterEditor("已加入 "+add+" 筆、更新 "+upd+" 筆，記得按右上「儲存員工名單」。");
+  };
+  document.getElementById("saveRos").onclick = async ()=>{
+    const rows = readRosterDOM().filter(r=>r.empId);
+    rosMsg("儲存中…", true);
+    await post({action:"saveRoster", rows});
+    await sleep(1200);
+    const res = await getJSON({action:"rosterList", pw:ADMIN_PW});
+    if(res && res.ok){ ROSTER_ROWS = res.rows.slice(); renderRosterEditor("✓ 已儲存員工名單（共 "+res.rows.length+" 筆）。"); }
+    else rosMsg("儲存後讀不回名單，請重新整理確認。");
+  };
+}
+function rosMsg(t, ok){ const el = document.getElementById("rosMsg"); if(el){ el.textContent = t; el.style.color = ok ? "var(--forest-700)" : "var(--rust)"; } }
+
+/* ===== 部門設定 ===== */
+let DEPT_ROWS = [];
+document.getElementById("deptBtn").onclick = async ()=>{
+  if(!ADMIN_MODE) return;
+  await loadDeptList();
+  DEPT_ROWS = [];
+  Object.keys(DEPT_GROUPS).forEach(g=>DEPT_GROUPS[g].forEach(n=>DEPT_ROWS.push({group:g, name:n})));
+  renderDeptEditor();
+};
+function readDeptDOM(){ return [...document.querySelectorAll("#deptBody .deptrow")].map(tr=>({ group:tr.querySelector(".d-grp").value.trim(), name:tr.querySelector(".d-nm").value.trim() })); }
+function renderDeptEditor(){
+  const groups = {}; DEPT_ROWS.forEach(r=>{ if(r.group) groups[r.group] = 1; });
+  ["獨立單位","業務處","研發處","製造處","品保處","管理處"].forEach(g=>groups[g] = 1);
+  const body = DEPT_ROWS.map((r,i)=>'<tr class="deptrow"><td><input class="d-grp" list="deptGroupList" value="'+esc(r.group)+'" placeholder="例：管理處／獨立單位"/></td>'
+    +'<td><input class="d-nm" value="'+esc(r.name)+'" placeholder="例：行政部"/></td>'
+    +'<td class="nowrap"><button class="rdel d-up" data-i="'+i+'">▲</button> <button class="rdel d-dn" data-i="'+i+'">▼</button> <button class="rdel d-del" data-i="'+i+'">刪除</button></td></tr>').join("");
+  document.getElementById("content").innerHTML =
+      '<div class="roombar"><button class="btn ghost" id="exitDept">← 返回統計</button>'
+    + '<div class="rsum">部門共 <b>'+DEPT_ROWS.length+'</b> 個 ・ 順序＝報名表下拉選單順序</div>'
+    + '<button class="btn gold" id="saveDept">💾 儲存部門清單</button></div>'
+    + '<div class="roomhint">「處／群組」是下拉選單的分組標題；不屬於某個處的單位（例如總經理室、稽核室）請填「獨立單位」。儲存後報名表立即改用新清單，已送出的資料不受影響。</div>'
+    + '<datalist id="deptGroupList">'+Object.keys(groups).map(g=>'<option value="'+esc(g)+'">').join("")+'</datalist>'
+    + '<div class="tablewrap"><table class="edtable"><thead><tr><th style="width:34%">處／群組</th><th>部門名稱</th><th style="width:150px">排序／刪除</th></tr></thead>'
+    + '<tbody id="deptBody">'+body+'</tbody></table></div>'
+    + '<button class="btn ghost" id="addDept" style="margin-top:12px;">＋ 新增一列</button><div id="deptMsg" class="roommsg"></div>';
+  document.getElementById("exitDept").onclick = load;
+  document.getElementById("addDept").onclick = ()=>{ DEPT_ROWS = readDeptDOM(); DEPT_ROWS.push({group:"", name:""}); renderDeptEditor(); };
+  const move = (i,j)=>{ DEPT_ROWS = readDeptDOM(); if(j<0||j>=DEPT_ROWS.length) return; const t = DEPT_ROWS[i]; DEPT_ROWS[i] = DEPT_ROWS[j]; DEPT_ROWS[j] = t; renderDeptEditor(); };
+  document.querySelectorAll(".d-up").forEach(b=>b.onclick = ()=>move(+b.dataset.i, +b.dataset.i-1));
+  document.querySelectorAll(".d-dn").forEach(b=>b.onclick = ()=>move(+b.dataset.i, +b.dataset.i+1));
+  document.querySelectorAll(".d-del").forEach(b=>b.onclick = ()=>{ DEPT_ROWS = readDeptDOM(); DEPT_ROWS.splice(+b.dataset.i,1); renderDeptEditor(); });
+  document.getElementById("saveDept").onclick = async ()=>{
+    const rows = readDeptDOM().filter(r=>r.name).map(r=>({group:r.group||"獨立單位", name:r.name}));
+    const el = document.getElementById("deptMsg");
+    if(!rows.length){ el.textContent = "至少要留 1 個部門。"; el.style.color = "var(--rust)"; return; }
+    el.textContent = "儲存中…"; el.style.color = "var(--forest-700)";
+    await post({action:"saveDepts", depts:rows}); await sleep(1200); await loadDeptList();
+    el.textContent = "✓ 已儲存部門清單（共 "+rows.length+" 個）。";
+  };
+}
+
+/* ===== 報名開關／截止日 ===== */
+document.getElementById("signupBtn").onclick = async ()=>{
+  if(!ADMIN_MODE || SIGNUP_OPEN === null) return;
+  const next = !SIGNUP_OPEN;
+  if(!confirm(next ? "確定要「重新開放報名」嗎？" : "確定要「截止報名」嗎？\n報名表會擋下新的送出（已送出的資料不受影響）。")) return;
+  await post({action:"toggleSignup", open:next}); await sleep(1200); load();
+};
+document.getElementById("deadlineBtn").onclick = async ()=>{
+  if(!ADMIN_MODE) return;
+  const input = prompt("請輸入報名截止日（YYYY/MM/DD）：\n\n・只顯示在報名表與掃碼頁，不會自動關閉報名。\n・要真的關閉，請按「報名狀態」按鈕。\n・留白＝不顯示截止日。", DEADLINE || "2026/12/04");
+  if(input === null) return;
+  const val = input.trim();
+  if(val && !/^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}$/.test(val)){ alert("日期格式錯誤，請用 YYYY/MM/DD。"); return; }
+  await post({action:"setDeadline", deadline:val}); await sleep(1200); load();
+};
+
+/* ===== 下載 Excel（名單／各單彙總／統計）===== */
+document.getElementById("excelBtn").onclick = ()=>{
+  if(!CURRENT) return;
+  const roster = CURRENT.roster, s = CURRENT.stats;
+  const rows = roster.map(r=>({
+    "報名單編號":r.regId, "送出時間":r.time||"", "部門":r.dept, "報名員工":r.contact, "員工工號":r.empId||"",
+    "員工類別":r.type==="員工"?r.category:"", "聯絡手機":r.phone||"", "Email":r.email||"",
+    "身分別":r.type, "姓名":r.name, "關係":r.relationship, "身分證／居留證":r.idNumber||"", "出生年月日":r.dob||"",
+    "活動當天年齡":r.age, "費用":Number(r.fee)||0, "報到":r.checkin?"已到":"", "備註":r.note||""
+  }));
+  const regAgg = {};
+  roster.forEach(r=>{
+    const a = regAgg[r.regId] = regAgg[r.regId] || {"報名單編號":r.regId, "部門":r.dept, "報名員工":r.contact, "員工工號":r.empId||"",
+      "聯絡手機":r.phone||"", "人數":0, "家屬數":0, "收費家屬":0, "家屬費用":0, "已報到":0, "備註":""};
+    a["人數"]++; if(r.type!=="員工"){ a["家屬數"]++; if(r.fee) a["收費家屬"]++; }
+    a["家屬費用"] += Number(r.fee)||0; if(r.checkin) a["已報到"]++; if(r.note) a["備註"] = r.note;
+  });
+  const stats = [
+    ["報名員工（報名單數）", s.regCount, "人"], ["總人數", s.totalPeople, "人"], ["員工", s.empCount, "人"],
+    ["　正職", s.fullTime, "人"], ["　派遣", s.dispatch, "人"], ["家屬", s.famCount, "人"],
+    ["　收費家屬", s.paidFamily, "人"], ["　5 歲以下免費", s.freeKids, "人"], ["家屬費用合計", s.totalFee, "NT$"],
+    ["已報到", s.checkedIn, "人"], ["未報到", s.totalPeople - s.checkedIn, "人"]
+  ].map(x=>({"項目":x[0], "數值":x[1], "單位":x[2]}));
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.json_to_sheet(rows); ws1["!cols"] = [12,12,16,10,10,9,13,22,6,10,14,14,12,8,6,8,24].map(w=>({wch:w}));
+  const ws2 = XLSX.utils.json_to_sheet(Object.values(regAgg)); ws2["!cols"] = [12,16,10,10,13,6,7,8,9,7,24].map(w=>({wch:w}));
+  const ws3 = XLSX.utils.json_to_sheet(stats); ws3["!cols"] = [{wch:22},{wch:10},{wch:6}];
+  XLSX.utils.book_append_sheet(wb, ws1, "名單");
+  XLSX.utils.book_append_sheet(wb, ws2, "各單彙總");
+  XLSX.utils.book_append_sheet(wb, ws3, "統計");
+  const d = new Date(), p = n=>String(n).padStart(2,"0");
+  XLSX.writeFile(wb, "2027員工一日遊報名_"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"_"+p(d.getHours())+p(d.getMinutes())+(SHOW_ID?"_含身分證":"_身分證遮蔽")+".xlsx");
+};
+
+(async function(){ if(ENDPOINT.startsWith("http")) await loadDeptList(); load(); })();
+</script>
+</body>
+</html>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2027 員工一日遊報名表 ｜ 西湖渡假村</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --forest-900:#001f3a; --forest-800:#003057; --forest-700:#0c3a63; --forest-600:#1a4a73;
+    --moss:#3f7fb0; --sage:#9db8cf; --cream:#eef3f8; --paper:#ffffff; --bark:#39495a;
+    --gold:#ff5c39; --rust:#e0492a; --line:#d6e0ea; --ink:#1c2b3a; --muted:#6b7a89;
+    --shadow:0 12px 40px -18px rgba(0,31,58,.55);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:"Noto Sans TC",sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(26,74,115,.18), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, rgba(0,48,87,.14), transparent 55%),
+      var(--cream);
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:0 18px 64px;}
+
+  /* 語言切換 */
+  .langbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:16px 0 0;}
+  .langbar .lg-ic{font-size:15px;margin-right:1px;}
+  .langbtn{border:1.5px solid var(--line);background:#fff;color:var(--forest-700);font-family:inherit;font-weight:700;font-size:13px;padding:6px 13px;border-radius:999px;cursor:pointer;transition:.15s;line-height:1.2;}
+  .langbtn:hover{border-color:var(--moss);}
+  .langbtn.on{background:var(--forest-700);color:#fff;border-color:var(--forest-700);}
+  .goog-te-banner-frame,.goog-te-gadget,#goog-te-banner-frame,iframe.skiptranslate,.VIpgJd-ZVi9od-ORHb-OEVmcd{display:none !important;}
+  body{top:0 !important;position:static !important;}
+  #goog-gt-tt,.goog-te-balloon-frame{display:none !important;}
+  font[style]{background:none !important;box-shadow:none !important;}
+
+  /* Hero */
+  .hero{margin:22px 0 22px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,var(--forest-800),var(--forest-600) 130%);color:#eaf1f8;box-shadow:var(--shadow);position:relative;}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:soft-light;background:radial-gradient(closest-side, rgba(255,255,255,.7), transparent) 12% 120%/220px 220px no-repeat,radial-gradient(closest-side, rgba(255,255,255,.5), transparent) 95% -20%/260px 260px no-repeat;}
+  .hero-inner{position:relative;padding:30px 26px 28px;}
+  .okb-logo{height:44px;width:auto;display:block;margin-bottom:16px;}
+  .ribbon{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.14em;font-weight:700;background:rgba(255,253,248,.14);border:1px solid rgba(255,253,248,.28);padding:6px 14px;border-radius:999px;}
+  .hero h1{font-family:"Noto Serif TC",serif;font-weight:900;font-size:clamp(28px,6.4vw,42px);line-height:1.25;margin:16px 0 6px;letter-spacing:.01em;}
+  .hero .sub{font-size:clamp(14px,3.4vw,16px);font-weight:500;opacity:.92;}
+  .hero .meta{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:18px;font-size:14px;opacity:.95;}
+  .hero .meta span{display:inline-flex;align-items:center;gap:7px;}
+  .hero .meta b{font-weight:700;color:#fff;}
+
+  /* Cards */
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:22px 20px;margin:16px 0;box-shadow:0 6px 24px -20px rgba(0,31,58,.5);}
+  .card h2{font-family:"Noto Serif TC",serif;font-size:20px;font-weight:700;color:var(--forest-800);margin:0 0 4px;display:flex;align-items:center;gap:10px;}
+  .card h2 .num{font-family:"Noto Sans TC";font-size:14px;font-weight:900;color:#fff;background:var(--forest-600);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;}
+  .card .hint{font-size:13px;color:var(--muted);margin:0 0 16px;padding-left:36px;}
+
+  /* 活動資訊 */
+  .info{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:10px 0 0;}
+  @media(max-width:560px){.info{grid-template-columns:1fr;}}
+  .info div{display:flex;gap:10px;font-size:14px;line-height:1.6;}
+  .info .ic{flex:none;width:22px;text-align:center;}
+  .info b{color:var(--forest-800);}
+  .info .full{grid-column:1/-1;}
+
+  /* Fields */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:560px){.grid{grid-template-columns:1fr;}}
+  .col-full{grid-column:1/-1;}
+  label.f{display:block;font-size:13.5px;font-weight:700;color:var(--bark);margin-bottom:6px;}
+  label.f .req{color:var(--rust);margin-left:3px;}
+  input,select,textarea{width:100%;font-family:inherit;font-size:15.5px;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;transition:border-color .15s, box-shadow .15s;}
+  textarea{min-height:76px;resize:vertical;line-height:1.6;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--forest-600);box-shadow:0 0 0 4px rgba(0,48,87,.14);}
+  #emp_idno,.p-idno{text-transform:uppercase;}
+  #emp_idno::placeholder,.p-idno::placeholder{text-transform:none;}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23ff5c39' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:34px;}
+  .drafthint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:#eef4fa;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--bark);}
+  .draftclear{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:9px;cursor:pointer;}
+  .draftclear:hover{border-color:var(--rust);color:var(--rust);}
+
+  /* 出生年月日 三選單 */
+  .dob-picker{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;}
+  .dob-picker select{padding:11px 8px 11px 11px;background-position:right 8px center;padding-right:24px;font-size:15px;}
+  .dob-hint{display:block;font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+  /* 員工類別 */
+  .seg{display:inline-flex;background:#e1e9f1;border-radius:12px;padding:3px;width:100%;}
+  .seg label{position:relative;cursor:pointer;flex:1;}
+  .seg input{position:absolute;opacity:0;pointer-events:none;}
+  .seg span{display:block;text-align:center;padding:8px 10px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--bark);transition:.15s;}
+  .seg input:checked + span{background:var(--forest-600);color:#fff;}
+
+  /* Person cards */
+  .person{border:1.5px solid var(--line);border-radius:16px;padding:20px 14px 14px;margin-bottom:14px;background:linear-gradient(180deg,#ffffff,#f4f8fc);position:relative;}
+  .person .ptag{position:absolute;top:-10px;left:14px;background:var(--forest-700);color:#fff;font-size:12px;font-weight:700;padding:2px 12px;border-radius:999px;letter-spacing:.04em;}
+  .price{margin-top:12px;font-size:14px;color:var(--forest-700);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed var(--line);padding-top:10px;}
+  .price .age{font-weight:500;color:var(--muted);font-size:13px;}
+  .price b{font-family:"Noto Serif TC";font-size:19px;}
+  .price b.free{color:#1f7a44;}
+  .rm{position:absolute;top:12px;right:12px;border:none;background:#e7eef5;color:var(--rust);width:30px;height:30px;border-radius:9px;font-size:18px;cursor:pointer;line-height:1;transition:.15s;}
+  .rm:hover{background:var(--rust);color:#fff;}
+  .add{width:100%;border:1.5px dashed var(--moss);background:#eaf2fa;color:var(--forest-700);font-family:inherit;font-size:15px;font-weight:700;padding:13px;border-radius:14px;cursor:pointer;transition:.15s;}
+  .add:hover{background:var(--forest-600);color:#fff;border-style:solid;}
+
+  .notes{font-size:13px;color:var(--bark);background:#fff1ec;border:1px solid #ffd9cb;border-radius:14px;padding:14px 16px;margin-top:16px;}
+  .notes b{color:var(--rust);}
+  .notes ul{margin:8px 0 0;padding-left:20px;}
+  .notes li{margin-bottom:5px;}
+  .agree{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer;font-size:14px;line-height:1.6;}
+  .agree input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--forest-600);}
+  .agree.on{border-color:var(--forest-600);background:#e7f0f8;}
+
+  /* Total bar */
+  .totalbar{position:sticky;bottom:14px;margin-top:20px;z-index:5;background:linear-gradient(135deg,var(--forest-800),var(--forest-600));color:#fff;border-radius:18px;padding:16px 20px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .totalbar .breakdown{flex:1;min-width:200px;}
+  .totalbar .brow{display:flex;justify-content:space-between;gap:14px;font-size:13.5px;opacity:.92;padding:1px 0;}
+  .totalbar .brow.main{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.25);align-items:baseline;font-size:15px;opacity:1;font-weight:700;}
+  .totalbar .amt{font-family:"Noto Serif TC";font-size:28px;font-weight:900;line-height:1;}
+  .totalbar .amt small{font-size:14px;font-weight:500;opacity:.85;margin-left:3px;}
+  .submit{background:var(--gold);color:#23200f;border:none;font-family:inherit;font-weight:900;font-size:16px;padding:13px 26px;border-radius:12px;cursor:pointer;letter-spacing:.04em;transition:.15s;box-shadow:0 6px 16px -8px rgba(0,0,0,.5);}
+  .submit:hover{transform:translateY(-2px);background:#e64a28;}
+  .submit:disabled{opacity:.55;cursor:not-allowed;transform:none;}
+  .foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px;}
+
+  /* Success overlay */
+  .overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:24px;background:rgba(0,31,58,.55);backdrop-filter:blur(6px);overflow:auto;}
+  .overlay.show{display:grid;animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{background:var(--paper);border-radius:22px;max-width:440px;width:100%;padding:34px 28px;text-align:center;box-shadow:var(--shadow);animation:pop .35s cubic-bezier(.2,.8,.3,1.2);margin:auto;}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal .ic{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:#e3eef8;display:grid;place-items:center;}
+  .modal h3{font-family:"Noto Serif TC";color:var(--forest-800);font-size:24px;margin:0 0 8px;}
+  .modal p{color:var(--muted);font-size:14.5px;margin:0 0 20px;}
+  .modal .sum{background:#eef4fa;border-radius:12px;padding:14px;font-size:14px;margin-bottom:18px;text-align:left;}
+  .modal .mhead{font-size:15px;margin-bottom:8px;line-height:1.5;}
+  .modal .mlist{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:6px 0;margin-bottom:6px;}
+  .modal .mp{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:13.5px;}
+  .modal .mp.bal{margin-top:4px;padding-top:6px;font-weight:900;color:var(--rust);font-size:16px;}
+  .modal .mnote{font-size:12px;color:#9a3414;background:#fff1ec;border:1px solid #ffd9cb;border-radius:9px;padding:9px 11px;margin-top:12px;text-align:left;line-height:1.6;}
+  .modal button{background:var(--forest-700);color:#fff;border:none;font-family:inherit;font-weight:700;font-size:15px;padding:11px 22px;border-radius:11px;cursor:pointer;}
+
+  .err{display:none;background:#fbe6df;border:1px solid #e7a78f;color:#9a3414;border-radius:12px;padding:11px 14px;font-size:14px;margin-top:12px;font-weight:600;}
+  .err.show{display:block;}
+  .closed-banner{display:none;background:#fbe6df;border:1px solid #e7a78f;color:#9a3414;border-radius:16px;padding:15px 18px;margin:0 0 10px;font-weight:700;text-align:center;}
+  .fieldwarn{color:#9a3414;background:#fbe6df;border:1px solid #e7a78f;border-radius:8px;padding:6px 10px;font-size:12.5px;margin-top:6px;line-height:1.55;display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="langbar notranslate" translate="no">
+    <span class="lg-ic">🌐</span>
+    <button type="button" class="langbtn on" data-lang="" onclick="setLang('')">中文</button>
+    <button type="button" class="langbtn" data-lang="id" onclick="setLang('id')">Bahasa Indonesia</button>
+    <button type="button" class="langbtn" data-lang="vi" onclick="setLang('vi')">Tiếng Việt</button>
+  </div>
+  <div id="google_translate_element" style="display:none"></div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <svg class="okb-logo" viewBox="0 0 313.25 167.46" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OKB 歐克">
+        <path fill="#ff5c39" d="M220.1,146.15v-19.25c-27.09,7.9-65.23,12.95-92.82,12.95s-60.2-3.32-92.82-12.95v19.25c25.58,7.38,62.57,12.4,92.82,12.4s66.77-3.63,92.82-12.4Z"/>
+        <path fill="#fff" d="M280.26,56.11c7.69.98,16.37,8.53,16.37,21.83,0,15.25-9.37,26.02-30.22,26.02h-46.31s0-93.74,0-93.74h46.17c16.93,0,27.7,10.35,27.7,26.02,0,11.89-8.11,18.33-13.71,19.31v.56ZM239.13,49.39h23.78c7.56,0,12.59-4.76,12.59-12.03,0-6.58-5.18-10.91-11.33-10.91h-25.04s0,22.95,0,22.95ZM264.31,87.73c8.53,0,12.87-4.62,12.87-11.61,0-7.14-5.04-11.61-12.17-11.61h-25.88s0,23.22,0,23.22h25.18Z"/>
+        <path fill="#fff" d="M182.74,103.96l-34.82-43.16h-.26v43.16s-22.11,0-22.11,0V10.22s22.11,0,22.11,0v38.13h.4s33.5-38.13,33.5-38.13h25.66s-40.38,43.16-40.38,43.16l42.76,50.58h-26.85Z"/>
+        <path fill="#fff" d="M60.05,6.81c-27.77,0-50.28,22.51-50.28,50.28,0,27.77,22.51,50.28,50.28,50.28,27.77,0,50.28-22.51,50.28-50.28,0-27.77-22.51-50.28-50.28-50.28ZM60.05,86.14c-16.05,0-29.05-13.01-29.05-29.05,0-16.05,13.01-29.05,29.05-29.05,16.05,0,29.05,13.01,29.05,29.05,0,16.05-13.01,29.05-29.05,29.05Z"/>
+        <circle fill="#ff5c39" cx="253.08" cy="133.3" r="13.95"/>
+      </svg>
+      <span class="ribbon">🎡 2027 員工一日遊</span>
+      <h1>西湖渡假村<br/>員工一日遊</h1>
+      <div class="sub">原<span translate="no" class="notranslate">訊映</span>正職年度下午茶，今年賴總加碼改為一日遊</div>
+      <div class="meta">
+        <span>📅 <b translate="no" class="notranslate">116/03/06（六）</b></span>
+        <span>🚌 上午 9:00 公司大門口 1 樓出發</span>
+        <span id="deadlineSpan" style="visibility:hidden">⏰ 報名截止 <b id="deadlineLbl" class="notranslate" translate="no"></b></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="closed-banner" id="closedBanner">本次報名已截止 ── 目前暫停線上報名，如需補報或修改資料，請聯絡福委會。</div>
+
+  <section class="card">
+    <h2>📋 活動資訊</h2>
+    <div class="info">
+      <div><span class="ic">📅</span><span><b>日期</b>　116 年 3 月 6 日（星期六）</span></div>
+      <div><span class="ic">⏰</span><span><b>出發</b>　上午 9 點（地下室鐵門 8 點開啟）</span></div>
+      <div><span class="ic">📍</span><span><b>集合</b>　本公司大門口 1 樓</span></div>
+      <div><span class="ic">🚌</span><span><b>交通</b>　乘坐遊覽車</span></div>
+      <div class="full"><span class="ic">👥</span><span><b>參加對象</b>　<span translate="no" class="notranslate">訊映</span>正職、派遣員工及員工家屬</span></div>
+      <div class="full"><span class="ic">💰</span><span><b>費用</b>　員工及 5 歲以下家屬<b>免費</b>；其他家屬每人自付 <b>200 元</b></span></div>
+      <div class="full"><span class="ic">🍞</span><span>當天早餐請自理，本次不提供早餐</span></div>
+    </div>
+  </section>
+
+  <form id="form" novalidate>
+
+    <div id="draftHint" class="drafthint" style="display:none;">
+      <span>📝 系統已自動保留您填寫的內容於<b>本裝置</b>，可放心離開、稍後再回來繼續填。</span>
+      <button type="button" id="draftClear" class="draftclear">清除已填內容</button>
+    </div>
+
+    <!-- 1 報名人(本人) -->
+    <section class="card">
+      <h2><span class="num">1</span>報名人資料（員工本人）</h2>
+      <p class="hint">一位員工填一張，家屬請在下方新增。同事請各自報名。</p>
+      <div class="grid">
+        <div>
+          <label class="f">員工姓名<span class="req">*</span></label>
+          <input id="emp_name" autocomplete="name" placeholder="請輸入您的姓名" />
+        </div>
+        <div>
+          <label class="f">工號<span class="req">*</span></label>
+          <input id="emp_id" placeholder="請輸入工號" autocomplete="off" />
+          <div class="fieldwarn notranslate" id="empWarn" translate="no"></div>
+        </div>
+        <div>
+          <label class="f">部門<span class="req">*</span></label>
+          <select id="dept"><option value="">請選擇部門</option></select>
+        </div>
+        <div>
+          <label class="f">員工類別<span class="req">*</span></label>
+          <div class="seg">
+            <label><input type="radio" name="category" value="正職員工" /><span>正職員工</span></label>
+            <label><input type="radio" name="category" value="派遣員工" /><span>派遣員工</span></label>
+          </div>
+        </div>
+        <div>
+          <label class="f">聯絡手機<span class="req">*</span></label>
+          <input id="phone" type="tel" inputmode="numeric" placeholder="09xx-xxx-xxx" />
+        </div>
+        <div>
+          <label class="f">Email（選填）</label>
+          <input id="email" type="email" placeholder="填了會收到報名確認信" />
+        </div>
+        <div>
+          <label class="f">身分證 / 居留證號<span class="req">*</span></label>
+          <input id="emp_idno" class="notranslate" translate="no" placeholder="保險用。外籍同仁請填居留證統一證號" />
+        </div>
+        <div>
+          <label class="f">出生年月日<span class="req">*</span></label>
+          <div class="dob-picker">
+            <select id="emp_dob_y" aria-label="出生年"><option value="">年</option></select>
+            <select id="emp_dob_m" aria-label="出生月"><option value="">月</option></select>
+            <select id="emp_dob_d" aria-label="出生日"><option value="">日</option></select>
+          </div>
+          <input id="emp_dob" type="hidden" />
+          <span class="dob-hint">請依序選擇 西元年 → 月 → 日</span>
+        </div>
+      </div>
+      <div class="price"><span>員工本人</span><span><b class="free">免費</b></span></div>
+    </section>
+
+    <!-- 2 家屬 -->
+    <section class="card">
+      <h2><span class="num">2</span>同行家屬（沒有可略過）</h2>
+      <p class="hint">選好出生年月日，系統會依活動當天（116/03/06）年齡自動算出費用。</p>
+      <div id="people"></div>
+      <button type="button" class="add" id="addBtn">＋ 新增家屬</button>
+
+      <div class="notes">
+        <b>家屬範圍與費用：</b>
+        <ul>
+          <li>可攜家屬：<b>直系父母、小孩、配偶、兄弟姊妹</b>；單身者可攜伴（<b>限情侶</b>）。</li>
+          <li><b>員工本人、5 歲以下家屬：免費</b>（以活動當天年齡計算）。</li>
+          <li>其他家屬：每人自付 <b>200 元</b>。</li>
+          <li>報名而未參加者（不可抗拒之因素除外），<b>每人將收取 200 元</b>。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 備註＋確認 -->
+    <section class="card">
+      <h2><span class="num">3</span>備註與確認</h2>
+      <p class="hint">有需要福委會先知道的事可以寫在這裡（選填）。</p>
+      <textarea id="note" placeholder="例如：素食、行動不便需協助上下車…"></textarea>
+      <label class="agree" id="agreeBox" style="margin-top:14px;">
+        <input type="checkbox" id="agree" />
+        <span>我已了解：報名後未參加（不可抗拒之因素除外），每人將收取 <b>200 元</b>。</span>
+      </label>
+    </section>
+
+    <div class="err notranslate" id="err" translate="no"></div>
+
+    <div class="totalbar">
+      <div class="breakdown">
+        <div class="brow"><span>合計 <b id="cnt">1</b> 位（員工 1・家屬 <b id="famCnt">0</b>）</span><span></span></div>
+        <div class="brow main"><span>家屬費用</span><span class="amt">NT$ <span id="total">0</span><small>元</small></span></div>
+      </div>
+      <button type="submit" class="submit notranslate" id="submitBtn" translate="no">送出報名</button>
+    </div>
+  </form>
+
+  <p class="foot"><span translate="no" class="notranslate">訊映光電股份有限公司</span> 福委會 ｜ 2027 員工一日遊報名</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="ic"><svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M20 6 9 17l-5-5" stroke="#1a4a73" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h3>報名成功！</h3>
+    <p>您的報名資料已送出，福委會會收到。</p>
+    <div class="sum" id="modalSum"></div>
+    <button type="button" id="closeBtn">關閉</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* ============================================================
+   介面語言字典：JavaScript 動態跳出的文字（錯誤提示、按鈕、年齡費用）。
+   靜態內容由 Google 翻譯處理；這些 .textContent 設定的文字 Google 抓不到，故手動翻。
+   ============================================================ */
+var LANG = (function(){ var m=document.cookie.match(/googtrans=\/[^/]*\/(\w+)/); return m?m[1]:''; })();
+var I18N = {
+  id:{
+    '報名已截止':'Pendaftaran ditutup',
+    '尚未開放':'Belum dibuka',
+    '報名系統準備中，尚未開放送出，請稍後再回來填寫。':'Sistem pendaftaran sedang disiapkan dan belum bisa dikirim. Silakan kembali lagi nanti.',
+    '報名已截止，如需補報或修改資料，請聯絡福委會。':'Pendaftaran telah ditutup. Untuk mendaftar susulan atau mengubah data, silakan hubungi komite kesejahteraan.',
+    '請填寫員工姓名。':'Silakan isi nama karyawan.',
+    '請填寫工號。':'Silakan isi ID karyawan.',
+    '請選擇部門。':'Silakan pilih departemen.',
+    '請選擇員工類別。':'Silakan pilih kategori karyawan (tetap / outsourcing).',
+    '請填寫聯絡手機。':'Silakan isi nomor ponsel.',
+    '請填寫本人出生年月日。':'Silakan isi tanggal lahir Anda.',
+    '本人：':'Diri sendiri: ',
+    '家屬 {i}':'Anggota keluarga {i}',
+    '請填寫{n}的姓名。':'Silakan isi nama {n}.',
+    '請選擇{n}與員工的關係。':'Silakan pilih hubungan {n} dengan karyawan.',
+    '請填寫{n}的出生年月日。':'Silakan isi tanggal lahir {n}.',
+    '{n}：{reason}':'{n}: {reason}',
+    '{n}的出生日期晚於活動日期。':'Tanggal lahir {n} setelah tanggal acara.',
+    '攜伴（情侶）限 1 位。':'Pasangan (pacar) maksimal 1 orang.',
+    '攜伴（情侶）限單身者，已填配偶就不能再攜伴。':'Membawa pacar hanya untuk yang belum menikah; jika sudah mengisi suami/istri, tidak bisa membawa pacar.',
+    '請勾選「報名未參加收費」的確認。':'Silakan centang konfirmasi biaya bagi yang mendaftar tetapi tidak hadir.',
+    '⚠️ 工號「{x}」不在員工名單中，請確認是否正確；若確定無誤，請聯絡福委會加入名單。':'⚠️ ID karyawan "{x}" tidak ada dalam daftar. Mohon periksa kembali; jika sudah benar, hubungi komite kesejahteraan.',
+    '⚠️ 工號「{x}」已經報名過了（報名單 {r}）。如需修改或加人，請聯絡福委會。':'⚠️ ID karyawan "{x}" sudah terdaftar (formulir {r}). Untuk mengubah atau menambah orang, hubungi komite kesejahteraan.',
+    '工號「{x}」還在確認中，請稍候 1～2 秒再送出。':'ID karyawan "{x}" sedang diperiksa, tunggu 1–2 detik lalu kirim lagi.',
+    '送出中…':'Mengirim…',
+    '送出報名':'Kirim pendaftaran',
+    '送出失敗，請檢查網路後再試一次。':'Pengiriman gagal. Periksa koneksi internet lalu coba lagi.',
+    '系統尚未確認收到您的報名，請再按一次「送出報名」（不會重複報名）；若仍失敗請聯絡福委會。':'Sistem belum mengonfirmasi pendaftaran Anda. Tekan "Kirim pendaftaran" sekali lagi (tidak akan terdaftar ganda); jika masih gagal, hubungi komite kesejahteraan.',
+    '請填寫身分證字號（保險用）。':'Silakan isi nomor KTP/izin tinggal (untuk asuransi).',
+    '身分證字號檢查碼不符，請確認是否輸入正確。':'Nomor identitas tidak valid, mohon periksa kembali.',
+    '身分證字號格式不正確（應為 1 個英文字母加 9 碼數字）。':'Format nomor identitas salah (harus 1 huruf diikuti 9 angka).',
+    '活動當天 {a} 歲':'Usia {a} tahun pada hari acara',
+    '請先選出生年月日':'Pilih tanggal lahir dulu',
+    '免費':'Gratis',
+    '確定要清除已填寫的內容並重新開始嗎？':'Yakin ingin menghapus isian dan mulai dari awal?'
+  },
+  vi:{
+    '報名已截止':'Đã đóng đăng ký',
+    '尚未開放':'Chưa mở',
+    '報名系統準備中，尚未開放送出，請稍後再回來填寫。':'Hệ thống đăng ký đang được chuẩn bị, chưa thể gửi. Vui lòng quay lại sau.',
+    '報名已截止，如需補報或修改資料，請聯絡福委會。':'Đã hết hạn đăng ký. Nếu cần đăng ký bổ sung hoặc sửa thông tin, vui lòng liên hệ Ban phúc lợi.',
+    '請填寫員工姓名。':'Vui lòng điền tên nhân viên.',
+    '請填寫工號。':'Vui lòng điền mã số nhân viên.',
+    '請選擇部門。':'Vui lòng chọn bộ phận.',
+    '請選擇員工類別。':'Vui lòng chọn loại nhân viên (chính thức / phái cử).',
+    '請填寫聯絡手機。':'Vui lòng điền số điện thoại.',
+    '請填寫本人出生年月日。':'Vui lòng điền ngày sinh của bạn.',
+    '本人：':'Bản thân: ',
+    '家屬 {i}':'Người nhà {i}',
+    '請填寫{n}的姓名。':'Vui lòng điền tên {n}.',
+    '請選擇{n}與員工的關係。':'Vui lòng chọn quan hệ của {n} với nhân viên.',
+    '請填寫{n}的出生年月日。':'Vui lòng điền ngày sinh {n}.',
+    '{n}：{reason}':'{n}: {reason}',
+    '{n}的出生日期晚於活動日期。':'Ngày sinh của {n} sau ngày diễn ra hoạt động.',
+    '攜伴（情侶）限 1 位。':'Chỉ được dẫn 1 người yêu.',
+    '攜伴（情侶）限單身者，已填配偶就不能再攜伴。':'Chỉ người độc thân mới được dẫn người yêu; đã điền vợ/chồng thì không thể dẫn thêm người yêu.',
+    '請勾選「報名未參加收費」的確認。':'Vui lòng đánh dấu xác nhận về khoản phí khi đăng ký nhưng không tham gia.',
+    '⚠️ 工號「{x}」不在員工名單中，請確認是否正確；若確定無誤，請聯絡福委會加入名單。':'⚠️ Mã số nhân viên "{x}" không có trong danh sách. Vui lòng kiểm tra lại; nếu chắc chắn đúng, hãy liên hệ Ban phúc lợi.',
+    '⚠️ 工號「{x}」已經報名過了（報名單 {r}）。如需修改或加人，請聯絡福委會。':'⚠️ Mã số nhân viên "{x}" đã đăng ký rồi (phiếu {r}). Nếu cần sửa hoặc thêm người, hãy liên hệ Ban phúc lợi.',
+    '工號「{x}」還在確認中，請稍候 1～2 秒再送出。':'Đang kiểm tra mã số nhân viên "{x}", vui lòng đợi 1–2 giây rồi gửi lại.',
+    '送出中…':'Đang gửi…',
+    '送出報名':'Gửi đăng ký',
+    '送出失敗，請檢查網路後再試一次。':'Gửi thất bại. Vui lòng kiểm tra mạng rồi thử lại.',
+    '系統尚未確認收到您的報名，請再按一次「送出報名」（不會重複報名）；若仍失敗請聯絡福委會。':'Hệ thống chưa xác nhận đã nhận đăng ký. Hãy bấm "Gửi đăng ký" lần nữa (không bị đăng ký trùng); nếu vẫn lỗi, hãy liên hệ Ban phúc lợi.',
+    '請填寫身分證字號（保險用）。':'Vui lòng điền số CMND/giấy phép cư trú (để mua bảo hiểm).',
+    '身分證字號檢查碼不符，請確認是否輸入正確。':'Số giấy tờ tùy thân không hợp lệ, vui lòng kiểm tra lại.',
+    '身分證字號格式不正確（應為 1 個英文字母加 9 碼數字）。':'Định dạng số giấy tờ không đúng (gồm 1 chữ cái và 9 chữ số).',
+    '活動當天 {a} 歲':'{a} tuổi vào ngày hoạt động',
+    '請先選出生年月日':'Hãy chọn ngày sinh trước',
+    '免費':'Miễn phí',
+    '確定要清除已填寫的內容並重新開始嗎？':'Bạn có chắc muốn xóa nội dung đã điền và bắt đầu lại?'
+  }
+};
+function T(s){ return (I18N[LANG] && I18N[LANG][s]) || s; }
+function tf(s, vars){ var t=T(s); for(var k in vars){ t=t.split('{'+k+'}').join(vars[k]); } return t; }
+(function(){ var b=document.getElementById("submitBtn"); if(b) b.textContent=T("送出報名"); })();
+
+const ENDPOINT = (window.TRIP_CFG && window.TRIP_CFG.ENDPOINT) || "";
+const HAS_BACKEND = ENDPOINT.startsWith("http");
+
+/* ── 活動規則（依福委會公告；後端 Code.gs 會再算一次為準）── */
+const TRIP_DATE    = "2027-03-06";
+const FAMILY_FEE   = 200;
+const FREE_AGE_MAX = 5;
+const FAMILY_REL   = ["配偶","子女","父母","兄弟姊妹","情侶（限單身者攜伴）"];
+
+/* 部門：後端「部門設定」分頁動態載入；失敗時用內建預設，表單不會壞 */
+const DEFAULT_DEPT_GROUPS = {
+  "獨立單位":["總經理室","稽核室","法規文管部"],
+  "業務處":["業務部","行銷設計部"],
+  "研發處":["研發一部","研發二部"],
+  "製造處":["生技設備部","生產部","資材部"],
+  "品保處":["品檢一課","品檢二課"],
+  "管理處":["行政部","財務部"],
+};
+function escH(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function renderDeptSelect(groups){
+  const sel = document.getElementById("dept");
+  let html = '<option value="">請選擇部門</option>';
+  Object.keys(groups).forEach(function(g){
+    if(!groups[g] || !groups[g].length) return;
+    html += '<optgroup label="'+escH(g)+'">';
+    groups[g].forEach(function(d){ html += '<option value="'+escH(g+'／'+d)+'">'+escH(d)+'</option>'; });
+    html += '</optgroup>';
+  });
+  const prev = sel.value;
+  sel.innerHTML = html;
+  if(prev) sel.value = prev;
+}
+renderDeptSelect(DEFAULT_DEPT_GROUPS);
+(async function(){
+  if(!HAS_BACKEND) return;
+  try{
+    const j = await (await fetch(ENDPOINT + "?action=deptList&_=" + Date.now(), {credentials:"omit"})).json();
+    if(j && j.ok && Array.isArray(j.depts) && j.depts.length){
+      const g = {};
+      j.depts.forEach(function(d){ (g[d.group] = g[d.group] || []).push(d.name); });
+      renderDeptSelect(g);
+      if(_pendingDept){ document.getElementById("dept").value = _pendingDept; _pendingDept = ""; }
+    }
+  }catch(e){}
+})();
+
+/* 報名截止日（僅顯示）＋報名開關（後台控制） */
+let SIGNUP_OPEN = true;
+if(!HAS_BACKEND){
+  /* config.js 還沒貼 Apps Script 網址：不能讓員工以為送出成功 */
+  SIGNUP_OPEN = false;
+  const b = document.getElementById("closedBanner");
+  b.textContent = "報名系統準備中，尚未開放送出，請稍後再回來填寫。"; b.style.display = "block";
+  const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = T("尚未開放");
+}
+(async function(){
+  if(!HAS_BACKEND) return;
+  try{
+    const res = await (await fetch(ENDPOINT + "?action=status&_=" + Date.now(), {credentials:"omit"})).json();
+    if(res && res.ok){
+      if(res.deadline){
+        document.getElementById("deadlineLbl").textContent = res.deadline;
+        document.getElementById("deadlineSpan").style.visibility = "visible";
+      }
+      if(res.open === false){
+        SIGNUP_OPEN = false;
+        document.getElementById("closedBanner").style.display = "block";
+        const btn = document.getElementById("submitBtn"); btn.disabled = true; btn.textContent = T("報名已截止");
+      }
+    }
+  }catch(e){}
+})();
+
+const fmt = n => Number(n||0).toLocaleString("en-US");
+const peopleEl = document.getElementById("people");
+
+/* ---- 年齡／費用 ---- */
+function ageAtTrip(dob){
+  const m = String(dob||"").match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(!m) return null;
+  const t = TRIP_DATE.split("-").map(Number);
+  let age = t[0] - Number(m[1]);
+  if(t[1] < Number(m[2]) || (t[1] === Number(m[2]) && t[2] < Number(m[3]))) age--;
+  return age;
+}
+function familyFee(age){ return (age !== null && age >= 0 && age <= FREE_AGE_MAX) ? 0 : FAMILY_FEE; }
+
+/* ---- 工號檢查（員工名單＋是否已報名）---- */
+const empCache = {};   // 大寫工號 -> {found, registered, regId, rosterActive}
+let _empTimer = null;
+function normEmp(s){ return String(s||"").trim().toUpperCase(); }
+function checkEmp(v){
+  const id = normEmp(v);
+  if(!id || !HAS_BACKEND){ renderEmpWarn(); return; }
+  if(empCache[id]){ renderEmpWarn(); return; }
+  fetch(ENDPOINT + "?action=empCheck&empId=" + encodeURIComponent(id) + "&_=" + Date.now(), {credentials:"omit"})
+    .then(r=>r.json()).then(res=>{ if(res && res.ok) empCache[id] = res; renderEmpWarn(); })
+    .catch(()=>renderEmpWarn());
+}
+function empProblem(){
+  const raw = document.getElementById("emp_id").value.trim();
+  const c = empCache[normEmp(raw)];
+  if(!raw || !c) return "";
+  if(!c.found) return tf("⚠️ 工號「{x}」不在員工名單中，請確認是否正確；若確定無誤，請聯絡福委會加入名單。", {x:raw});
+  if(c.registered) return tf("⚠️ 工號「{x}」已經報名過了（報名單 {r}）。如需修改或加人，請聯絡福委會。", {x:raw, r:c.regId});
+  return "";
+}
+function renderEmpWarn(){
+  const w = document.getElementById("empWarn"), inp = document.getElementById("emp_id");
+  const msg = empProblem();
+  w.textContent = msg; w.style.display = msg ? "block" : "none";
+  inp.style.borderColor = msg ? "#e7a78f" : "";
+}
+document.getElementById("emp_id").addEventListener("input", e=>{
+  clearTimeout(_empTimer); renderEmpWarn();
+  const v = e.target.value; _empTimer = setTimeout(()=>checkEmp(v), 400);
+});
+
+/* ---- 出生年月日 三選單（輸出 YYYY-MM-DD 到 hidden input）---- */
+const DOB_YEAR_MAX = 2027, DOB_YEAR_MIN = 1920;
+function pad2(n){ n=String(n); return n.length<2 ? "0"+n : n; }
+function setupDobPicker(ySel, mSel, dSel, hidden){
+  let yh = '<option value="">年</option>';
+  for(let y=DOB_YEAR_MAX; y>=DOB_YEAR_MIN; y--) yh += '<option value="'+y+'">'+y+'</option>';
+  ySel.innerHTML = yh;
+  let mh = '<option value="">月</option>';
+  for(let m=1; m<=12; m++) mh += '<option value="'+pad2(m)+'">'+m+' 月</option>';
+  mSel.innerHTML = mh;
+  refillDays(ySel, mSel, dSel);
+  function sync(){
+    const y=ySel.value, m=mSel.value, d=dSel.value;
+    hidden.value = (y && m && d) ? (y+"-"+m+"-"+d) : "";
+    recalc();
+  }
+  ySel.addEventListener("change", ()=>{ refillDays(ySel, mSel, dSel); sync(); });
+  mSel.addEventListener("change", ()=>{ refillDays(ySel, mSel, dSel); sync(); });
+  dSel.addEventListener("change", sync);
+}
+function refillDays(ySel, mSel, dSel){
+  const dn = (ySel.value && mSel.value) ? new Date(Number(ySel.value), Number(mSel.value), 0).getDate() : 31;
+  const prev = dSel.value;
+  let dh = '<option value="">日</option>';
+  for(let d=1; d<=dn; d++) dh += '<option value="'+pad2(d)+'">'+d+' 日</option>';
+  dSel.innerHTML = dh;
+  if(prev && Number(prev) <= dn) dSel.value = prev;
+}
+setupDobPicker(document.getElementById("emp_dob_y"), document.getElementById("emp_dob_m"),
+               document.getElementById("emp_dob_d"), document.getElementById("emp_dob"));
+
+/* ---- 家屬卡片 ---- */
+function addPerson(){
+  const div = document.createElement("div");
+  div.className = "person";
+  div.innerHTML = `
+    <span class="ptag">家屬</span>
+    <button type="button" class="rm" title="移除">×</button>
+    <div class="grid">
+      <div>
+        <label class="f">姓名<span class="req">*</span></label>
+        <input class="p-name" placeholder="家屬姓名" />
+      </div>
+      <div>
+        <label class="f">與員工的關係<span class="req">*</span></label>
+        <select class="p-rel"><option value="">請選擇</option>${FAMILY_REL.map(r=>`<option value="${r}">${r}</option>`).join("")}</select>
+      </div>
+      <div>
+        <label class="f">身分證 / 居留證號<span class="req">*</span></label>
+        <input class="p-idno notranslate" translate="no" placeholder="保險用。外籍請填居留證號" />
+      </div>
+      <div>
+        <label class="f">出生年月日<span class="req">*</span></label>
+        <div class="dob-picker">
+          <select class="p-dob-y" aria-label="出生年"></select>
+          <select class="p-dob-m" aria-label="出生月"></select>
+          <select class="p-dob-d" aria-label="出生日"></select>
+        </div>
+        <input class="p-dob" type="hidden" />
+      </div>
+    </div>
+    <div class="price"><span class="age notranslate" translate="no"></span><span class="notranslate" translate="no"><b class="p-amt">—</b></span></div>
+  `;
+  peopleEl.appendChild(div);
+  wireIdInput(div.querySelector(".p-idno"));
+  setupDobPicker(div.querySelector(".p-dob-y"), div.querySelector(".p-dob-m"), div.querySelector(".p-dob-d"), div.querySelector(".p-dob"));
+  div.querySelector(".rm").addEventListener("click", ()=>{ div.remove(); renumber(); recalc(); scheduleSave(); });
+  renumber(); recalc();
+  return div;
+}
+function renumber(){ [...peopleEl.children].forEach((p,i)=> p.querySelector(".ptag").textContent = `家屬 ${i+1}`); }
+
+function readPeople(){
+  const out = [{
+    self:true, name:document.getElementById("emp_name").value.trim(), relationship:"員工本人",
+    idNumber:normId(document.getElementById("emp_idno").value), dob:document.getElementById("emp_dob").value
+  }];
+  [...peopleEl.children].forEach(p=>{
+    out.push({
+      self:false, el:p, name:p.querySelector(".p-name").value.trim(), relationship:p.querySelector(".p-rel").value,
+      idNumber:normId(p.querySelector(".p-idno").value), dob:p.querySelector(".p-dob").value
+    });
+  });
+  return out;
+}
+
+function recalc(){
+  const people = readPeople();
+  let total = 0;
+  people.slice(1).forEach(p=>{
+    const age = ageAtTrip(p.dob);
+    const ageEl = p.el.querySelector(".age"), amt = p.el.querySelector(".p-amt");
+    if(age === null || age < 0){
+      ageEl.textContent = T("請先選出生年月日"); amt.textContent = "—"; amt.classList.remove("free");
+      if(age === null) total += FAMILY_FEE;   // 未填先以 200 試算，避免低估
+      return;
+    }
+    const fee = familyFee(age); total += fee;
+    ageEl.textContent = tf("活動當天 {a} 歲", {a:age});
+    amt.textContent = fee ? ("NT$ " + fmt(fee)) : T("免費");
+    amt.classList.toggle("free", !fee);
+  });
+  document.getElementById("cnt").textContent = people.length;
+  document.getElementById("famCnt").textContent = people.length - 1;
+  document.getElementById("total").textContent = fmt(total);
+}
+
+/* ---- 身分證防呆（本國身分證與新式居留證驗檢查碼；舊式居留證只驗格式）---- */
+const ID_LETTER = {A:10,B:11,C:12,D:13,E:14,F:15,G:16,H:17,I:34,J:18,K:19,L:20,M:21,N:22,O:35,P:23,Q:24,R:25,S:26,T:27,U:28,V:29,W:32,X:30,Y:31,Z:33};
+function normId(v){ return (v||"").trim().toUpperCase().replace(/\s+/g,""); }
+function checkTwId(raw){
+  const v = normId(raw);
+  if(!v) return {ok:false, reason:"請填寫身分證字號（保險用）。"};
+  if(/^[A-Z][0-9]\d{8}$/.test(v)){
+    const n = ID_LETTER[v[0]];
+    let sum = Math.floor(n/10) + (n%10)*9;
+    const w = [8,7,6,5,4,3,2,1,1];
+    for(let i=0;i<9;i++) sum += parseInt(v[i+1],10)*w[i];
+    return sum%10===0 ? {ok:true} : {ok:false, reason:"身分證字號檢查碼不符，請確認是否輸入正確。"};
+  }
+  if(/^[A-Z][A-D]\d{8}$/.test(v)) return {ok:true};
+  return {ok:false, reason:"身分證字號格式不正確（應為 1 個英文字母加 9 碼數字）。"};
+}
+function wireIdInput(el){
+  el.addEventListener("blur", ()=>{
+    const v = el.value.trim();
+    const chk = v ? checkTwId(v) : {ok:true};
+    el.style.borderColor = chk.ok ? "" : "var(--rust)";
+    setIdError(el, chk.ok ? "" : T(chk.reason));
+  });
+  el.addEventListener("input", ()=>{ el.style.borderColor = ""; setIdError(el, ""); });
+}
+function setIdError(el, msg){
+  let w = el.parentElement.querySelector(".idno-err");
+  if(!w){
+    w = document.createElement("div");
+    w.className = "idno-err notranslate"; w.setAttribute("translate","no");
+    w.style.cssText = "color:var(--rust);font-size:12px;margin-top:5px;line-height:1.5;";
+    el.parentElement.appendChild(w);
+  }
+  w.textContent = msg || ""; w.style.display = msg ? "block" : "none";
+}
+wireIdInput(document.getElementById("emp_idno"));
+
+document.getElementById("addBtn").addEventListener("click", ()=>{ addPerson(); scheduleSave(); });
+document.getElementById("closeBtn").addEventListener("click", ()=>document.getElementById("overlay").classList.remove("show"));
+document.getElementById("agree").addEventListener("change", e=>document.getElementById("agreeBox").classList.toggle("on", e.target.checked));
+recalc();
+
+/* ---- 送出 ---- */
+const errEl = document.getElementById("err");
+function showErr(m){ errEl.textContent = m; errEl.classList.add("show"); errEl.scrollIntoView({behavior:"smooth", block:"center"}); }
+function clearErr(){ errEl.classList.remove("show"); }
+function selectedCategory(){ const r=document.querySelector('input[name="category"]:checked'); return r ? r.value : ""; }
+let pendingRegId = "";   // 「沒確認收到」重送時沿用同一個編號，後端會去重
+
+function validate(people){
+  const emp = people[0];
+  if(!emp.name) return T("請填寫員工姓名。");
+  const empId = document.getElementById("emp_id").value.trim();
+  if(!empId) return T("請填寫工號。");
+  if(HAS_BACKEND && !empCache[normEmp(empId)]) return tf("工號「{x}」還在確認中，請稍候 1～2 秒再送出。", {x:empId});
+  const ep = empProblem(); if(ep) return ep;
+  if(!document.getElementById("dept").value) return T("請選擇部門。");
+  if(!selectedCategory()) return T("請選擇員工類別。");
+  if(!document.getElementById("phone").value.trim()) return T("請填寫聯絡手機。");
+  const idc = checkTwId(emp.idNumber); if(!idc.ok) return T("本人：") + T(idc.reason);
+  if(!emp.dob) return T("請填寫本人出生年月日。");
+  let spouse = 0, partner = 0;
+  for(let i=1;i<people.length;i++){
+    const p = people[i], n = tf("家屬 {i}", {i:i});
+    if(!p.name) return tf("請填寫{n}的姓名。", {n:n});
+    if(!p.relationship) return tf("請選擇{n}與員工的關係。", {n:n});
+    const c = checkTwId(p.idNumber); if(!c.ok) return tf("{n}：{reason}", {n:n, reason:T(c.reason)});
+    if(!p.dob) return tf("請填寫{n}的出生年月日。", {n:n});
+    if(ageAtTrip(p.dob) < 0) return tf("{n}的出生日期晚於活動日期。", {n:n});
+    if(p.relationship === "配偶") spouse++;
+    if(p.relationship.indexOf("情侶") === 0) partner++;
+  }
+  if(partner > 1) return T("攜伴（情侶）限 1 位。");
+  if(partner && spouse) return T("攜伴（情侶）限單身者，已填配偶就不能再攜伴。");
+  if(!document.getElementById("agree").checked) return T("請勾選「報名未參加收費」的確認。");
+  return "";
+}
+
+async function confirmReceived(regId){
+  for(let i=0;i<5;i++){
+    await new Promise(r=>setTimeout(r, i===0 ? 600 : 1200));
+    try{
+      const res = await (await fetch(ENDPOINT + "?action=regCheck&regId=" + encodeURIComponent(regId) + "&_=" + Date.now(), {credentials:"omit"})).json();
+      if(res && res.found) return true;
+    }catch(e){}
+  }
+  return false;
+}
+
+document.getElementById("form").addEventListener("submit", async (e)=>{
+  e.preventDefault(); clearErr();
+  if(!HAS_BACKEND) return showErr(T("報名系統準備中，尚未開放送出，請稍後再回來填寫。"));
+  if(!SIGNUP_OPEN) return showErr(T("報名已截止，如需補報或修改資料，請聯絡福委會。"));
+  const people = readPeople();
+  const msg = validate(people); if(msg) return showErr(msg);
+
+  const regId = pendingRegId || ("D" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,5).toUpperCase());
+  pendingRegId = regId;
+  const outPeople = people.map(p=>({ name:p.name, relationship:p.relationship, idNumber:p.idNumber, dob:p.dob }));
+  const payload = {
+    regId, timestamp:new Date().toISOString(),
+    empId:document.getElementById("emp_id").value.trim(),
+    dept:document.getElementById("dept").value, category:selectedCategory(),
+    phone:document.getElementById("phone").value.trim(), email:document.getElementById("email").value.trim(),
+    note:document.getElementById("note").value.trim(), people:outPeople
+  };
+
+  const btn = document.getElementById("submitBtn");
+  btn.disabled = true; btn.textContent = T("送出中…");
+  try{
+    {
+      await fetch(ENDPOINT, {method:"POST", mode:"no-cors", credentials:"omit",
+        headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload)});
+      if(!(await confirmReceived(regId))){
+        showErr(T("系統尚未確認收到您的報名，請再按一次「送出報名」（不會重複報名）；若仍失敗請聯絡福委會。"));
+        return;
+      }
+    }
+
+    let total = 0;
+    const rows = people.map((p,i)=>{
+      const age = ageAtTrip(p.dob);
+      const fee = i===0 ? 0 : familyFee(age); total += fee;
+      return `<div class="mp"><span>${escH(p.name)}（${i===0?"員工本人":escH(p.relationship)}・${age} 歲）</span><span>${fee?("NT$ "+fmt(fee)):"免費"}</span></div>`;
+    }).join("");
+    document.getElementById("modalSum").innerHTML =
+      `<div class="mhead"><b>${escH(people[0].name)}</b> ・ ${escH(payload.dept.split("／").pop())}<br/>
+        <span style="color:#6b7a89">報名單 <span class="notranslate" translate="no">${regId}</span> ｜ 共 ${people.length} 位</span></div>
+       <div class="mlist">${rows}</div>
+       <div class="mp bal"><span>家屬費用合計</span><span>NT$ ${fmt(total)} 元</span></div>
+       <div class="mnote">・報名而未參加者（不可抗拒之因素除外），每人將收取 200 元。<br>・當天早餐請自理；上午 9 點公司大門口 1 樓出發。<br>・如需修改或取消，請聯絡福委會。</div>`;
+    document.getElementById("overlay").classList.add("show");
+    empCache[normEmp(payload.empId)] = Object.assign({}, empCache[normEmp(payload.empId)], {registered:true, regId:regId});
+    pendingRegId = "";
+    resetForm();
+  }catch(err){ showErr(T("送出失敗，請檢查網路後再試一次。")); }
+  finally{ if(SIGNUP_OPEN){ btn.disabled = false; btn.textContent = T("送出報名"); } }
+});
+
+function resetForm(){
+  document.getElementById("form").reset();
+  document.getElementById("agreeBox").classList.remove("on");
+  ["emp_dob_d"].forEach(id=>refillDays(document.getElementById("emp_dob_y"), document.getElementById("emp_dob_m"), document.getElementById(id)));
+  document.getElementById("emp_dob").value = "";
+  peopleEl.innerHTML = ""; renderEmpWarn(); recalc();
+  clearDraft(); showDraftHint(false);
+}
+
+/* ===== 自動儲存草稿（localStorage・此裝置）===== */
+const DRAFT_KEY = "okb_daytrip2027_draft_v1";
+const DRAFT_TTL = 21*24*3600*1000;
+let _restoring = false, _draftTimer = null, _pendingDept = "";
+function _v(id){ const e=document.getElementById(id); return e ? e.value : ""; }
+function _sv(id,val){ const e=document.getElementById(id); if(e) e.value = (val==null ? "" : val); }
+function showDraftHint(show){ document.getElementById("draftHint").style.display = show ? "" : "none"; }
+function serializeDraft(){
+  return {
+    t: Date.now(),
+    emp:{ name:_v("emp_name"), empId:_v("emp_id"), dept:_v("dept"), cat:selectedCategory(), phone:_v("phone"),
+          email:_v("email"), idno:_v("emp_idno"), dy:_v("emp_dob_y"), dm:_v("emp_dob_m"), dd:_v("emp_dob_d") },
+    note:_v("note"),
+    people:[...peopleEl.children].map(p=>({
+      name:p.querySelector(".p-name").value, rel:p.querySelector(".p-rel").value, idno:p.querySelector(".p-idno").value,
+      dy:p.querySelector(".p-dob-y").value, dm:p.querySelector(".p-dob-m").value, dd:p.querySelector(".p-dob-d").value
+    }))
+  };
+}
+function saveDraft(){ if(_restoring) return; try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(serializeDraft())); showDraftHint(true); }catch(e){} }
+function scheduleSave(){ clearTimeout(_draftTimer); _draftTimer = setTimeout(saveDraft, 600); }
+function clearDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(e){} }
+function _setDob(y,m,d, ys,ms,ds){
+  if(y){ ys.value=y; ys.dispatchEvent(new Event("change")); }
+  if(m){ ms.value=m; ms.dispatchEvent(new Event("change")); }
+  if(d){ ds.value=d; ds.dispatchEvent(new Event("change")); }
+}
+function restoreDraft(){
+  let d = null; try{ d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); }catch(e){}
+  if(!d || (d.t && Date.now()-d.t > DRAFT_TTL)){ if(d) clearDraft(); return; }
+  _restoring = true;
+  try{
+    _sv("emp_name",d.emp.name); _sv("emp_id",d.emp.empId); _sv("phone",d.emp.phone);
+    _sv("email",d.emp.email); _sv("emp_idno",d.emp.idno); _sv("note",d.note);
+    _sv("dept",d.emp.dept); if(d.emp.dept && _v("dept") !== d.emp.dept) _pendingDept = d.emp.dept;   // 部門清單還沒從後端載完
+    if(d.emp.cat){ const r=document.querySelector('input[name="category"][value="'+d.emp.cat+'"]'); if(r) r.checked = true; }
+    _setDob(d.emp.dy,d.emp.dm,d.emp.dd, document.getElementById("emp_dob_y"),document.getElementById("emp_dob_m"),document.getElementById("emp_dob_d"));
+    if(d.emp.empId) checkEmp(d.emp.empId);
+    (d.people||[]).forEach(pd=>{
+      const card = addPerson();
+      card.querySelector(".p-name").value = pd.name || "";
+      card.querySelector(".p-rel").value = pd.rel || "";
+      card.querySelector(".p-idno").value = pd.idno || "";
+      _setDob(pd.dy,pd.dm,pd.dd, card.querySelector(".p-dob-y"),card.querySelector(".p-dob-m"),card.querySelector(".p-dob-d"));
+    });
+  }catch(e){}
+  _restoring = false;
+  recalc(); showDraftHint(true);
+}
+document.getElementById("form").addEventListener("input", scheduleSave);
+document.getElementById("form").addEventListener("change", scheduleSave);
+document.getElementById("draftClear").addEventListener("click", ()=>{
+  if(!confirm(T("確定要清除已填寫的內容並重新開始嗎？"))) return;
+  resetForm();
+});
+restoreDraft();
+</script>
+
+<!-- Google 網頁翻譯（印尼文／越南文，供外籍同仁閱讀） -->
+<script>
+function googleTranslateElementInit(){
+  new google.translate.TranslateElement({pageLanguage:'zh-CN', includedLanguages:'id,vi,en', autoDisplay:false}, 'google_translate_element');
+}
+function setLang(lang){
+  var ex='=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+  document.cookie='googtrans'+ex;
+  document.cookie='googtrans'+ex+';domain='+location.hostname;
+  document.cookie='googtrans'+ex+';domain=.'+location.hostname;
+  if(lang){
+    var val='/zh-CN/'+lang;
+    document.cookie='googtrans='+val+';path=/';
+    document.cookie='googtrans='+val+';path=/;domain='+location.hostname;
+  }
+  location.reload();
+}
+(function(){
+  var m=document.cookie.match(/googtrans=([^;]+)/);
+  var cur=m?decodeURIComponent(m[1]).split('/').filter(Boolean).pop():'';
+  if(cur && cur!=='zh-TW'){ document.querySelectorAll('.langbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-lang')===cur); }); }
+})();
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
