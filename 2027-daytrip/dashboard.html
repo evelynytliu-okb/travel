@@ -635,7 +635,7 @@ document.getElementById("signupBtn").onclick = async ()=>{
 };
 document.getElementById("deadlineBtn").onclick = async ()=>{
   if(!ADMIN_MODE) return;
-  const input = prompt("請輸入報名截止日（YYYY/MM/DD）：\n\n・只顯示在報名表與掃碼頁，不會自動關閉報名。\n・要真的關閉，請按「報名狀態」按鈕。\n・留白＝不顯示截止日。", DEADLINE || "2026/12/04");
+  const input = prompt("請輸入報名截止日（YYYY/MM/DD）：\n\n・只顯示在報名表與掃碼頁，不會自動關閉報名。\n・要真的關閉，請按「報名狀態」按鈕。\n・留白＝不顯示截止日。", DEADLINE || "2026/12/08");
   if(input === null) return;
   const val = input.trim();
   if(val && !/^\d{4}[\/-]\d{1,2}[\/-]\d{1,2}$/.test(val)){ alert("日期格式錯誤，請用 YYYY/MM/DD。"); return; }
