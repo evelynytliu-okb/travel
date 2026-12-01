@@ -3,7 +3,7 @@
    部署 Apps Script 後，只要把網址貼在這一行（不用改三個 html）。
    ============================================================ */
 window.TRIP_CFG = {
-  ENDPOINT: "https://script.google.com/macros/s/AKfycbwJKS6UoZbvGBH6PCy6rBM2S0z3mh6rO_bAhG6DBSv-mtKOdm-GhC6HHmX5Q-G_BUKuMA/exec"
+  ENDPOINT: "https://script.google.com/macros/s/AKfycbxtzJCNOD4u8jsNSFlW2yi4RtPe-qL4_m_taV0ZDXFE3ao0gtUwhJCczsPHT9OoebOz8A/exec"
 };
 
 /* 本機測試（localhost）時改連模擬後端 dev/gas_mock_server.js，不碰正式試算表 */
