@@ -282,10 +282,10 @@ function columns(){
     {h:"身分別", f:r=>esc(r.type), cls:r=>r.type==="員工"?"emp nowrap":"nowrap"},
     {h:"姓名", f:r=>esc(r.name), cls:"nowrap"},
     {h:"關係／類別", f:r=>esc(r.type==="員工" ? r.category : r.relationship)},
-    {h:"年齡", f:r=>r.age===""?"":esc(r.age)+" 歲", cls:"num"},
     {h:"費用", f:r=>r.fee ? fmt(r.fee) : '<span class="free">免費</span>', cls:"num"},
   ];
   if(ADMIN_MODE){
+    c.splice(6, 0, {h:"年齡", f:r=>(r.age===""||r.age==null)?"":esc(r.age)+" 歲", cls:"num"});  // 年齡只給管理員看
     c.push({h:"工號", f:r=>r.type==="員工"?esc(r.empId):"", cls:"nowrap"});
     c.push({h:"手機", f:r=>r.type==="員工"?esc(r.phone):"", cls:"nowrap"});
     c.push({h:"身分證", f:r=>esc(r.idNumber), cls:"nowrap"});
@@ -650,7 +650,7 @@ document.getElementById("excelBtn").onclick = ()=>{
     "報名單編號":r.regId, "送出時間":r.time||"", "部門":r.dept, "報名員工":r.contact, "員工工號":r.empId||"",
     "員工類別":r.type==="員工"?r.category:"", "聯絡手機":r.phone||"", "Email":r.email||"",
     "身分別":r.type, "姓名":r.name, "關係":r.relationship, "身分證／居留證":r.idNumber||"", "出生年月日":r.dob||"",
-    "活動當天年齡":r.age, "費用":Number(r.fee)||0, "報到":r.checkin?"已到":"", "備註":r.note||""
+    "活動當天年齡":(r.age==null?"":r.age), "費用":Number(r.fee)||0, "報到":r.checkin?"已到":"", "備註":r.note||""
   }));
   const regAgg = {};
   roster.forEach(r=>{
