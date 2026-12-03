@@ -102,6 +102,10 @@
   .rm:hover{background:var(--rust);color:#fff;}
   .add{width:100%;border:1.5px dashed var(--moss);background:#eaf2fa;color:var(--forest-700);font-family:inherit;font-size:15px;font-weight:700;padding:13px;border-radius:14px;cursor:pointer;transition:.15s;}
   .add:hover{background:var(--forest-600);color:#fff;border-style:solid;}
+  .add-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media (max-width:520px){ .add-row{grid-template-columns:1fr;} }
+  .person.coemp .ptag{background:var(--gold-600, #b8862b);}
+  .person .fieldwarn{display:none;}
 
   .notes{font-size:13px;color:var(--bark);background:#fff1ec;border:1px solid #ffd9cb;border-radius:14px;padding:14px 16px;margin-top:16px;}
   .notes b{color:var(--rust);}
@@ -202,7 +206,7 @@
     <!-- 1 報名人(本人) -->
     <section class="card">
       <h2><span class="num">1</span>報名人資料（員工本人）</h2>
-      <p class="hint">一位員工填一張，家屬請在下方新增。同事請各自報名。</p>
+      <p class="hint">一位員工填一張，家屬請在下方新增；同一家人的其他員工可在下方「新增同行員工」一起報名。其他同事請各自報名。</p>
       <div class="grid">
         <div>
           <label class="f">員工姓名<span class="req">*</span></label>
@@ -252,10 +256,13 @@
 
     <!-- 2 家屬 -->
     <section class="card">
-      <h2><span class="num">2</span>同行家屬（沒有可略過）</h2>
+      <h2><span class="num">2</span>同行家屬・同行員工（沒有可略過）</h2>
       <p class="hint">選好出生年月日，系統會依活動當天（116/03/06）年齡自動算出費用。</p>
       <div id="people"></div>
-      <button type="button" class="add" id="addBtn">＋ 新增家屬</button>
+      <div class="add-row">
+        <button type="button" class="add" id="addBtn">＋ 新增家屬</button>
+        <button type="button" class="add" id="addEmpBtn">＋ 新增同行員工</button>
+      </div>
 
       <div class="notes">
         <b>費用與家屬範圍：</b>
@@ -264,6 +271,7 @@
           <li>6 歲以上家屬：每人自付 <b>200 元</b>。</li>
           <li><b>員工本人、5 歲以下家屬：免費</b>（以活動當天年齡計算）。</li>
           <li>報名而未參加者（不可抗拒之因素除外），<b>每人將收取 200 元</b>。</li>
+          <li>同一家人有兩位以上員工，可按「<b>＋ 新增同行員工</b>」一起報名（員工<b>免費</b>），對方就<b>不用再另外報名</b>。</li>
           <li>非親屬需要報名，請至<b>六樓財務室找 Ruby 黃子宴（分機 331）</b>。</li>
         </ul>
       </div>
@@ -284,7 +292,7 @@
 
     <div class="totalbar">
       <div class="breakdown">
-        <div class="brow"><span>合計 <b id="cnt">1</b> 位（員工 1・家屬 <b id="famCnt">0</b>）</span><span></span></div>
+        <div class="brow"><span>合計 <b id="cnt">1</b> 位（員工 <b id="empCnt">1</b>・家屬 <b id="famCnt">0</b>）</span><span></span></div>
         <div class="brow main"><span>家屬費用</span><span class="amt">NT$ <span id="total">0</span><small>元</small></span></div>
       </div>
       <button type="submit" class="submit notranslate" id="submitBtn" translate="no">送出報名</button>
@@ -488,8 +496,8 @@ function checkEmp(v){
     .then(r=>r.json()).then(res=>{ if(res && res.ok) empCache[id] = res; renderEmpWarn(); })
     .catch(()=>renderEmpWarn());
 }
-function empProblem(){
-  const raw = document.getElementById("emp_id").value.trim();
+function empProblem(raw){
+  if(raw === undefined) raw = document.getElementById("emp_id").value.trim();
   const c = empCache[normEmp(raw)];
   if(!raw || !c) return "";
   if(!c.found) return tf("⚠️ 工號「{x}」不在員工名單中，請確認是否正確；若確定無誤，請聯絡福委會加入名單。", {x:raw});
@@ -501,6 +509,18 @@ function renderEmpWarn(){
   const msg = empProblem();
   w.textContent = msg; w.style.display = msg ? "block" : "none";
   inp.style.borderColor = msg ? "#e7a78f" : "";
+  // 同行員工卡片的工號
+  const mainId = normEmp(inp.value);
+  const seen = {}; if(mainId) seen[mainId] = 1;
+  [...peopleEl.querySelectorAll(".person.coemp")].forEach(card=>{
+    const ci = card.querySelector(".p-empid"), cw = card.querySelector(".p-empwarn");
+    const raw = ci.value.trim(), id = normEmp(raw);
+    let m = empProblem(raw);
+    if(!m && id && seen[id]) m = tf("⚠️ 工號「{x}」在這張報名單裡重複了。", {x:raw});
+    if(id) seen[id] = 1;
+    cw.textContent = m; cw.style.display = m ? "block" : "none";
+    ci.style.borderColor = m ? "#e7a78f" : "";
+  });
 }
 document.getElementById("emp_id").addEventListener("input", e=>{
   clearTimeout(_empTimer); renderEmpWarn();
@@ -539,21 +559,33 @@ setupDobPicker(document.getElementById("emp_dob_y"), document.getElementById("em
                document.getElementById("emp_dob_d"), document.getElementById("emp_dob"));
 
 /* ---- 家屬卡片 ---- */
-function addPerson(){
+function addPerson(kind){
+  const isCo = kind === "employee";   // 同行員工：同一家人的另一位員工，跟著這張單報名（免費）
   const div = document.createElement("div");
-  div.className = "person";
+  div.className = "person" + (isCo ? " coemp" : "");
+  div.dataset.kind = isCo ? "employee" : "family";
+  const midFields = isCo ? `
+      <div>
+        <label class="f">工號<span class="req">*</span></label>
+        <input class="p-empid notranslate" translate="no" placeholder="同行員工的工號" />
+        <div class="fieldwarn p-empwarn notranslate" translate="no"></div>
+      </div>
+      <div>
+        <label class="f">員工類別<span class="req">*</span></label>
+        <select class="p-cat"><option value="">請選擇</option><option value="正職員工">正職員工</option><option value="派遣員工">派遣員工</option></select>
+      </div>` : `
+      <div>
+        <label class="f">與員工的關係<span class="req">*</span></label>
+        <select class="p-rel"><option value="">請選擇</option>${FAMILY_REL.map(r=>`<option value="${r}">${r}</option>`).join("")}</select>
+      </div>`;
   div.innerHTML = `
     <span class="ptag">家屬</span>
     <button type="button" class="rm" title="移除">×</button>
     <div class="grid">
       <div>
         <label class="f">姓名<span class="req">*</span></label>
-        <input class="p-name" placeholder="家屬姓名" />
-      </div>
-      <div>
-        <label class="f">與員工的關係<span class="req">*</span></label>
-        <select class="p-rel"><option value="">請選擇</option>${FAMILY_REL.map(r=>`<option value="${r}">${r}</option>`).join("")}</select>
-      </div>
+        <input class="p-name" placeholder="${isCo ? "同行員工姓名" : "家屬姓名"}" />
+      </div>${midFields}
       <div>
         <label class="f">身分證 / 居留證號<span class="req">*</span></label>
         <input class="p-idno notranslate" translate="no" placeholder="保險用。外籍請填居留證號" />
@@ -571,13 +603,24 @@ function addPerson(){
     <div class="price"><span class="age notranslate" translate="no"></span><span class="notranslate" translate="no"><b class="p-amt">—</b></span></div>
   `;
   peopleEl.appendChild(div);
+  if(isCo){
+    let t = null;
+    div.querySelector(".p-empid").addEventListener("input", e=>{
+      clearTimeout(t); renderEmpWarn();
+      const v = e.target.value; t = setTimeout(()=>checkEmp(v), 400);
+    });
+  }
   wireIdInput(div.querySelector(".p-idno"));
   setupDobPicker(div.querySelector(".p-dob-y"), div.querySelector(".p-dob-m"), div.querySelector(".p-dob-d"), div.querySelector(".p-dob"));
   div.querySelector(".rm").addEventListener("click", ()=>{ div.remove(); renumber(); recalc(); scheduleSave(); });
   renumber(); recalc();
   return div;
 }
-function renumber(){ [...peopleEl.children].forEach((p,i)=> p.querySelector(".ptag").textContent = `家屬 ${i+1}`); }
+function renumber(){
+  let f = 0, e = 0;
+  [...peopleEl.children].forEach(p=> p.querySelector(".ptag").textContent =
+    p.dataset.kind === "employee" ? T("同行員工") + " " + (++e) : T("家屬") + " " + (++f));
+}
 
 function readPeople(){
   const out = [{
@@ -585,8 +628,11 @@ function readPeople(){
     idNumber:normId(document.getElementById("emp_idno").value), dob:document.getElementById("emp_dob").value
   }];
   [...peopleEl.children].forEach(p=>{
+    const co = p.dataset.kind === "employee";
     out.push({
-      self:false, el:p, name:p.querySelector(".p-name").value.trim(), relationship:p.querySelector(".p-rel").value,
+      self:false, el:p, type: co ? "employee" : "family", name:p.querySelector(".p-name").value.trim(),
+      relationship: co ? "同行員工" : p.querySelector(".p-rel").value,
+      empId: co ? p.querySelector(".p-empid").value.trim() : "", category: co ? p.querySelector(".p-cat").value : "",
       idNumber:normId(p.querySelector(".p-idno").value), dob:p.querySelector(".p-dob").value
     });
   });
@@ -601,16 +647,17 @@ function recalc(){
     const ageEl = p.el.querySelector(".age"), amt = p.el.querySelector(".p-amt");
     if(age === null || age < 0){
       ageEl.textContent = T("請先選出生年月日"); amt.textContent = "—"; amt.classList.remove("free");
-      if(age === null) total += FAMILY_FEE;   // 未填先以 200 試算，避免低估
+      if(age === null && p.type !== "employee") total += FAMILY_FEE;   // 未填先以 200 試算，避免低估
       return;
     }
-    const fee = familyFee(age); total += fee;
-    ageEl.textContent = tf("活動當天 {a} 歲", {a:age});
+    const fee = p.type === "employee" ? 0 : familyFee(age); total += fee;
+    ageEl.textContent = p.type === "employee" ? T("員工") : tf("活動當天 {a} 歲", {a:age});
     amt.textContent = fee ? ("NT$ " + fmt(fee)) : T("免費");
     amt.classList.toggle("free", !fee);
   });
   document.getElementById("cnt").textContent = people.length;
-  document.getElementById("famCnt").textContent = people.length - 1;
+  document.getElementById("famCnt").textContent = people.filter(p=>!p.self && p.type !== "employee").length;
+  document.getElementById("empCnt").textContent = 1 + people.filter(p=>!p.self && p.type === "employee").length;
   document.getElementById("total").textContent = fmt(total);
 }
 
@@ -651,7 +698,8 @@ function setIdError(el, msg){
 }
 wireIdInput(document.getElementById("emp_idno"));
 
-document.getElementById("addBtn").addEventListener("click", ()=>{ addPerson(); scheduleSave(); });
+document.getElementById("addBtn").addEventListener("click", ()=>{ addPerson("family"); scheduleSave(); });
+document.getElementById("addEmpBtn").addEventListener("click", ()=>{ addPerson("employee"); scheduleSave(); });
 document.getElementById("closeBtn").addEventListener("click", ()=>document.getElementById("overlay").classList.remove("show"));
 document.getElementById("agree").addEventListener("change", e=>document.getElementById("agreeBox").classList.toggle("on", e.target.checked));
 recalc();
@@ -676,10 +724,18 @@ function validate(people){
   const idc = checkTwId(emp.idNumber); if(!idc.ok) return T("本人：") + T(idc.reason);
   if(!emp.dob) return T("請填寫本人出生年月日。");
   let spouse = 0, partner = 0;
+  const seenIds = {}; seenIds[normEmp(empId)] = 1;
   for(let i=1;i<people.length;i++){
-    const p = people[i], n = tf("家屬 {i}", {i:i});
+    const p = people[i], n = p.el.querySelector(".ptag").textContent;
     if(!p.name) return tf("請填寫{n}的姓名。", {n:n});
-    if(!p.relationship) return tf("請選擇{n}與員工的關係。", {n:n});
+    if(p.type === "employee"){
+      if(!p.empId) return tf("請填寫{n}的工號。", {n:n});
+      if(HAS_BACKEND && !empCache[normEmp(p.empId)]) return tf("工號「{x}」還在確認中，請稍候 1～2 秒再送出。", {x:p.empId});
+      const pp = empProblem(p.empId); if(pp) return pp;
+      if(seenIds[normEmp(p.empId)]) return tf("⚠️ 工號「{x}」在這張報名單裡重複了。", {x:p.empId});
+      seenIds[normEmp(p.empId)] = 1;
+      if(!p.category) return tf("請選擇{n}的員工類別。", {n:n});
+    } else if(!p.relationship) return tf("請選擇{n}與員工的關係。", {n:n});
     const c = checkTwId(p.idNumber); if(!c.ok) return tf("{n}：{reason}", {n:n, reason:T(c.reason)});
     if(!p.dob) return tf("請填寫{n}的出生年月日。", {n:n});
     if(ageAtTrip(p.dob) < 0) return tf("{n}的出生日期晚於活動日期。", {n:n});
@@ -712,7 +768,8 @@ document.getElementById("form").addEventListener("submit", async (e)=>{
 
   const regId = pendingRegId || ("D" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,5).toUpperCase());
   pendingRegId = regId;
-  const outPeople = people.map(p=>({ name:p.name, relationship:p.relationship, idNumber:p.idNumber, dob:p.dob }));
+  const outPeople = people.map(p=>({ type: p.self ? "employee" : p.type, name:p.name, relationship:p.relationship,
+    empId:p.empId||"", category:p.category||"", idNumber:p.idNumber, dob:p.dob }));
   const payload = {
     regId, timestamp:new Date().toISOString(),
     empId:document.getElementById("emp_id").value.trim(),
@@ -736,8 +793,8 @@ document.getElementById("form").addEventListener("submit", async (e)=>{
     let total = 0;
     const rows = people.map((p,i)=>{
       const age = ageAtTrip(p.dob);
-      const fee = i===0 ? 0 : familyFee(age); total += fee;
-      return `<div class="mp"><span>${escH(p.name)}（${i===0?"員工本人":escH(p.relationship)}・${age} 歲）</span><span>${fee?("NT$ "+fmt(fee)):"免費"}</span></div>`;
+      const fee = (i===0 || p.type==="employee") ? 0 : familyFee(age); total += fee;
+      return `<div class="mp"><span>${escH(p.name)}（${i===0?"員工本人":escH(p.relationship)}${p.type==="employee" ? "" : "・"+age+" 歲"}）</span><span>${fee?("NT$ "+fmt(fee)):"免費"}</span></div>`;
     }).join("");
     document.getElementById("modalSum").innerHTML =
       `<div class="mhead"><b>${escH(people[0].name)}</b> ・ ${escH(payload.dept.split("／").pop())}<br/>
@@ -746,7 +803,9 @@ document.getElementById("form").addEventListener("submit", async (e)=>{
        <div class="mp bal"><span>家屬費用合計</span><span>NT$ ${fmt(total)} 元</span></div>
        <div class="mnote">・報名而未參加者（不可抗拒之因素除外），每人將收取 200 元。<br>・當天早餐請自理；上午 9 點公司大門口 1 樓出發。<br>・如需修改或取消，請聯絡福委會。</div>`;
     document.getElementById("overlay").classList.add("show");
-    empCache[normEmp(payload.empId)] = Object.assign({}, empCache[normEmp(payload.empId)], {registered:true, regId:regId});
+    [payload.empId].concat(outPeople.filter(p=>p.type==="employee" && p.empId).map(p=>p.empId)).forEach(id=>{
+      empCache[normEmp(id)] = Object.assign({}, empCache[normEmp(id)], {registered:true, regId:regId});
+    });
     pendingRegId = "";
     resetForm();
   }catch(err){ showErr(T("送出失敗，請檢查網路後再試一次。")); }
@@ -776,7 +835,11 @@ function serializeDraft(){
           email:_v("email"), idno:_v("emp_idno"), dy:_v("emp_dob_y"), dm:_v("emp_dob_m"), dd:_v("emp_dob_d") },
     note:_v("note"),
     people:[...peopleEl.children].map(p=>({
-      name:p.querySelector(".p-name").value, rel:p.querySelector(".p-rel").value, idno:p.querySelector(".p-idno").value,
+      kind:p.dataset.kind, name:p.querySelector(".p-name").value,
+      rel:p.querySelector(".p-rel") ? p.querySelector(".p-rel").value : "",
+      empId:p.querySelector(".p-empid") ? p.querySelector(".p-empid").value : "",
+      cat:p.querySelector(".p-cat") ? p.querySelector(".p-cat").value : "",
+      idno:p.querySelector(".p-idno").value,
       dy:p.querySelector(".p-dob-y").value, dm:p.querySelector(".p-dob-m").value, dd:p.querySelector(".p-dob-d").value
     }))
   };
@@ -801,9 +864,11 @@ function restoreDraft(){
     _setDob(d.emp.dy,d.emp.dm,d.emp.dd, document.getElementById("emp_dob_y"),document.getElementById("emp_dob_m"),document.getElementById("emp_dob_d"));
     if(d.emp.empId) checkEmp(d.emp.empId);
     (d.people||[]).forEach(pd=>{
-      const card = addPerson();
+      const card = addPerson(pd.kind);
       card.querySelector(".p-name").value = pd.name || "";
-      card.querySelector(".p-rel").value = pd.rel || "";
+      if(card.querySelector(".p-rel")) card.querySelector(".p-rel").value = pd.rel || "";
+      if(card.querySelector(".p-empid")){ card.querySelector(".p-empid").value = pd.empId || ""; if(pd.empId) checkEmp(pd.empId); }
+      if(card.querySelector(".p-cat")) card.querySelector(".p-cat").value = pd.cat || "";
       card.querySelector(".p-idno").value = pd.idno || "";
       _setDob(pd.dy,pd.dm,pd.dd, card.querySelector(".p-dob-y"),card.querySelector(".p-dob-m"),card.querySelector(".p-dob-d"));
     });
