@@ -179,9 +179,9 @@
     </div>
     <label class="el" style="margin-top:12px;">參加成員（第一位＝員工本人）</label>
     <div id="erPeople"></div>
-    <button class="btn ghost" id="erAdd" type="button" style="margin-top:8px;">＋ 加家屬</button>
+    <button class="btn ghost" id="erAdd" type="button" style="margin-top:8px;">＋ 加家屬／朋友</button>
     <button class="btn ghost" id="erAddEmp" type="button" style="margin-top:8px;">＋ 加同行員工</button>
-    <div class="er-summary"><span>家屬費用</span><b id="erTotal">NT$ 0</b></div>
+    <div class="er-summary"><span>自付費用</span><b id="erTotal">NT$ 0</b></div>
     <div class="merr" id="erErr"></div>
     <div class="er-actions">
       <button class="btn danger" id="erDelete" type="button">🗑 取消這張報名</button>
@@ -197,7 +197,8 @@ const ENDPOINT = (window.TRIP_CFG && window.TRIP_CFG.ENDPOINT) || "";
 const fmt = n => Number(n||0).toLocaleString("en-US");
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
-let TRIP = { date:"2027-03-06", familyFee:200, freeAgeMax:5, noShowFee:200,
+const NONREL = "非親屬";
+let TRIP = { date:"2027-03-06", familyFee:200, nonRelFee:1500, freeAgeMax:5, noShowFee:200,
              relations:["配偶","子女","父母","兄弟姊妹","情侶（限單身者攜伴）"], categories:["正職員工","派遣員工"] };
 let CURRENT = null, SIGNUP_OPEN = null, DEADLINE = "";
 let ADMIN_MODE = false, ADMIN_PW = "", SHOW_ID = false;
@@ -215,6 +216,9 @@ function ageAtTrip(dob){
 /* 台灣時間今天是否已到活動日（未到應收只在活動當天之後才有意義） */
 function tripStarted(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei"}).format(new Date()) >= TRIP.date; }
 function familyFee(age){ return (age !== null && age >= 0 && age <= TRIP.freeAgeMax) ? 0 : TRIP.familyFee; }
+function nonRelFee(){ return TRIP.nonRelFee || 1500; }
+function isNonRelRel(rel){ return String(rel||"").indexOf(NONREL) === 0; }
+function nonRelNote(rel){ return String(rel||"").slice(NONREL.length).replace(/^[：:]/, "").trim(); }
 
 async function getJSON(params){
   const q = Object.keys(params).map(k=>k+"="+encodeURIComponent(params[k])).join("&");
@@ -338,13 +342,13 @@ function render(res){
     <div class="section-t">報名概況</div>
     <div class="grid g4">
       ${statCard("報名單", s.regCount, "張", false, "一張單可含家屬、同行員工")}
-      ${statCard("總人數", s.totalPeople, "人", false, "員工＋家屬")}
+      ${statCard("總人數", s.totalPeople, "人", false, "員工＋家屬＋朋友")}
       ${statCard("員工", s.empCount, "人", false, "正職 "+s.fullTime+"・派遣 "+s.dispatch)}
-      ${statCard("家屬", s.famCount, "人", false, "收費 "+s.paidFamily+"・5 歲以下免費 "+s.freeKids)}
+      ${statCard("家屬／朋友", s.famCount + (s.nonRel||0), "人", false, "家屬 "+s.famCount+"（收費 "+s.paidFamily+"・5 歲以下免費 "+s.freeKids+"）・朋友 "+(s.nonRel||0))}
     </div>
     <div class="section-t">費用與報到 <small>報到在活動當天由管理員在名單打勾</small></div>
     <div class="grid g4">
-      ${statCard("家屬費用合計", s.totalFee, "", true, s.paidFamily+" 位 × "+fmt(TRIP.familyFee)+" 元")}
+      ${statCard("自付費用合計", s.totalFee, "", true, s.paidFamily+" 位 × "+fmt(TRIP.familyFee)+" 元"+(s.nonRel ? "＋"+s.nonRel+" 位 × "+fmt(nonRelFee())+" 元" : ""))}
       ${statCard("已報到", s.checkedIn, "人", false, "共 "+s.totalPeople+" 人")}
       ${statCard("未報到", notIn, "人")}
       ${tripStarted()
@@ -432,7 +436,7 @@ async function openEditReg(regId){
   const rows = (res && res.ok) ? res.roster.filter(r=>r.regId===regId) : [];
   if(!rows.length){ alert("讀不到這張報名單，請重新整理。"); return; }
   const e0 = rows[0];
-  ER = { regId, people: rows.map((r,i)=>({ type: (i>0 && r.relationship==="同行員工") ? "employee" : (i===0 ? "employee" : "family"),
+  ER = { regId, people: rows.map((r,i)=>({ type: (i>0 && r.relationship==="同行員工") ? "employee" : (i===0 ? "employee" : (isNonRelRel(r.relationship) ? "nonrel" : "family")),
     name:r.name, relationship:r.relationship, empId: (i>0 && r.relationship==="同行員工") ? (r.empId||"") : "",
     category: (i>0 && r.relationship==="同行員工") ? (r.category||"") : "", idNumber:r.idNumber, dob:r.dob })) };
   document.getElementById("erRegId").textContent = regId;
@@ -448,10 +452,12 @@ async function openEditReg(regId){
 function readErPeople(){
   return [...document.querySelectorAll("#erPeople .er-person")].map((c,i)=>{
     const co = c.dataset.kind === "employee";
+    const nr = i>0 && !co && c.querySelector(".e-rel").value === NONREL;
+    const note = nr ? c.querySelector(".e-relnote").value.trim() : "";
     return {
-      type: (i===0 || co) ? "employee" : "family",
+      type: (i===0 || co) ? "employee" : (nr ? "nonrel" : "family"), relNote: note,
       name:c.querySelector(".e-name").value.trim(),
-      relationship: i===0 ? "員工本人" : (co ? "同行員工" : c.querySelector(".e-rel").value),
+      relationship: i===0 ? "員工本人" : (co ? "同行員工" : (nr ? NONREL + (note ? "：" + note : "") : c.querySelector(".e-rel").value)),
       empId: co ? c.querySelector(".e-empid").value.trim().toUpperCase() : "",
       category: co ? c.querySelector(".e-cat").value : "",
       idNumber:c.querySelector(".e-id").value.trim().toUpperCase(), dob:c.querySelector(".e-dob").value
@@ -464,10 +470,13 @@ function renderErPeople(){
     const mid = i===0 ? '<div></div>'
       : co ? '<div><label class="el">工號</label><input class="e-empid" value="'+esc(p.empId||"")+'" /></div>'
            + '<div><label class="el">員工類別</label><select class="e-cat"><option value="">請選擇</option>'+TRIP.categories.map(c=>'<option'+(c===p.category?' selected':'')+'>'+esc(c)+'</option>').join("")+'</select></div><div></div>'
-      : '<div><label class="el">關係</label><select class="e-rel"><option value="">請選擇</option>'+TRIP.relations.map(r=>'<option'+(r===p.relationship?' selected':'')+'>'+esc(r)+'</option>').join("")+'</select></div>';
+      : '<div><label class="el">關係</label><select class="e-rel"><option value="">請選擇</option><optgroup label="家屬">'
+           + TRIP.relations.map(r=>'<option'+(r===p.relationship?' selected':'')+'>'+esc(r)+'</option>').join("")
+           + '</optgroup><optgroup label="非親屬（'+fmt(nonRelFee())+' 元）"><option value="'+NONREL+'"'+(isNonRelRel(p.relationship)?' selected':'')+'>朋友／其他非親屬</option></optgroup></select></div>'
+           + '<div class="e-relnote-wrap"'+(isNonRelRel(p.relationship)?'':' style="display:none"')+'><label class="el">註明關係</label><input class="e-relnote" value="'+esc(nonRelNote(p.relationship))+'" placeholder="例如：朋友、表哥" /></div>';
     return `
     <div class="er-person${i===0?' self':''}" data-kind="${co?'employee':(i===0?'self':'family')}">
-      <div class="er-phead"><span>${i===0?'員工本人':(co?'同行員工 ':'家屬 ')+i}</span>${i===0?'':'<button class="rm" type="button" data-i="'+i+'">移除</button>'}</div>
+      <div class="er-phead"><span>${i===0?'員工本人':(co?'同行員工 ':(isNonRelRel(p.relationship)?'朋友 ':'家屬 '))+i}</span>${i===0?'':'<button class="rm" type="button" data-i="'+i+'">移除</button>'}</div>
       <div class="er-grid2">
         <div><label class="el">姓名</label><input class="e-name" value="${esc(p.name)}" /></div>
         ${mid}
@@ -478,13 +487,19 @@ function renderErPeople(){
     </div>`; }).join("");
   document.querySelectorAll("#erPeople .rm").forEach(b=>b.onclick = ()=>{ ER.people = readErPeople(); ER.people.splice(Number(b.dataset.i), 1); renderErPeople(); });
   document.querySelectorAll("#erPeople input, #erPeople select").forEach(el=>el.addEventListener("input", recalcEr));
+  document.querySelectorAll("#erPeople .e-rel").forEach(sel=>sel.addEventListener("change", ()=>{
+    const c = sel.closest(".er-person"), nr = sel.value === NONREL;
+    c.querySelector(".e-relnote-wrap").style.display = nr ? "" : "none";
+    const h = c.querySelector(".er-phead span"); h.textContent = h.textContent.replace(/^(家屬|朋友) /, nr ? "朋友 " : "家屬 ");
+  }));
   recalcEr();
 }
 function recalcEr(){
   let total = 0;
   document.querySelectorAll("#erPeople .er-person").forEach((c,i)=>{
     const age = ageAtTrip(c.querySelector(".e-dob").value);
-    const fee = (i===0 || c.dataset.kind==="employee") ? 0 : familyFee(age); if(age !== null) total += fee;
+    const nr = i>0 && c.dataset.kind!=="employee" && c.querySelector(".e-rel").value === NONREL;
+    const fee = (i===0 || c.dataset.kind==="employee") ? 0 : (nr ? nonRelFee() : familyFee(age)); if(age !== null || nr) total += fee;
     c.querySelector(".er-fee").textContent = age===null ? "請填出生年月日" : ("活動當天 "+age+" 歲・"+(fee ? "NT$ "+fmt(fee) : "免費"));
   });
   document.getElementById("erTotal").textContent = "NT$ " + fmt(total);
@@ -495,7 +510,7 @@ function erValidate(people){
   let spouse = 0, partner = 0;
   const seen = {}; seen[document.getElementById("erEmpId").value.trim().toUpperCase()] = 1;
   for(let i=0;i<people.length;i++){
-    const p = people[i], co = i>0 && p.type==="employee", who = i===0 ? "員工本人" : (co ? "同行員工 " : "家屬 ")+i;
+    const p = people[i], co = i>0 && p.type==="employee", who = i===0 ? "員工本人" : (co ? "同行員工 " : (p.type==="nonrel" ? "朋友 " : "家屬 "))+i;
     if(co){
       if(!p.empId) return who+"：請填工號。";
       if(seen[p.empId]) return who+"：工號「"+p.empId+"」在這張單裡重複了。";
@@ -508,6 +523,7 @@ function erValidate(people){
     if(age === null) return who+"：請填出生年月日。";
     if(age < 0) return who+"：出生日期晚於活動日期。";
     if(i>0 && !co && !p.relationship) return who+"：請選關係。";
+    if(p.type === "nonrel" && !p.relNote) return who+"：請註明與員工的關係（例如朋友、表哥）。";
     if(p.relationship === "配偶") spouse++;
     if(p.relationship.indexOf("情侶") === 0) partner++;
   }
@@ -679,19 +695,19 @@ document.getElementById("excelBtn").onclick = ()=>{
   const regAgg = {};
   roster.forEach(r=>{
     const a = regAgg[r.regId] = regAgg[r.regId] || {"報名單編號":r.regId, "部門":r.dept, "報名員工":r.contact, "員工工號":r.empId||"",
-      "聯絡手機":r.phone||"", "人數":0, "家屬數":0, "收費家屬":0, "家屬費用":0, "已報到":0, "備註":""};
-    a["人數"]++; if(r.type!=="員工"){ a["家屬數"]++; if(r.fee) a["收費家屬"]++; }
-    a["家屬費用"] += Number(r.fee)||0; if(r.checkin) a["已報到"]++; if(r.note) a["備註"] = r.note;
+      "聯絡手機":r.phone||"", "人數":0, "家屬數":0, "朋友數":0, "收費人數":0, "自付費用":0, "已報到":0, "備註":""};
+    a["人數"]++; if(r.type!=="員工"){ if(r.type===NONREL) a["朋友數"]++; else a["家屬數"]++; if(r.fee) a["收費人數"]++; }
+    a["自付費用"] += Number(r.fee)||0; if(r.checkin) a["已報到"]++; if(r.note) a["備註"] = r.note;
   });
   const stats = [
     ["報名單數", s.regCount, "張"], ["總人數", s.totalPeople, "人"], ["員工", s.empCount, "人"],
     ["　正職", s.fullTime, "人"], ["　派遣", s.dispatch, "人"], ["家屬", s.famCount, "人"],
-    ["　收費家屬", s.paidFamily, "人"], ["　5 歲以下免費", s.freeKids, "人"], ["家屬費用合計", s.totalFee, "NT$"],
+    ["　收費家屬", s.paidFamily, "人"], ["　5 歲以下免費", s.freeKids, "人"], ["朋友（非親屬）", s.nonRel||0, "人"], ["自付費用合計", s.totalFee, "NT$"],
     ["已報到", s.checkedIn, "人"], ["未報到", s.totalPeople - s.checkedIn, "人"]
   ].map(x=>({"項目":x[0], "數值":x[1], "單位":x[2]}));
   const wb = XLSX.utils.book_new();
   const ws1 = XLSX.utils.json_to_sheet(rows); ws1["!cols"] = [12,12,16,10,10,9,13,22,6,10,14,14,12,8,6,8,24].map(w=>({wch:w}));
-  const ws2 = XLSX.utils.json_to_sheet(Object.values(regAgg)); ws2["!cols"] = [12,16,10,10,13,6,7,8,9,7,24].map(w=>({wch:w}));
+  const ws2 = XLSX.utils.json_to_sheet(Object.values(regAgg)); ws2["!cols"] = [12,16,10,10,13,6,7,7,8,9,7,24].map(w=>({wch:w}));
   const ws3 = XLSX.utils.json_to_sheet(stats); ws3["!cols"] = [{wch:22},{wch:10},{wch:6}];
   XLSX.utils.book_append_sheet(wb, ws1, "名單");
   XLSX.utils.book_append_sheet(wb, ws2, "各單彙總");
